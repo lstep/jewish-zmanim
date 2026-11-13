@@ -81,7 +81,7 @@ type DafYomi struct {
 
 // DafYomiFor returns the Daf Yomi on a civil Gregorian date.
 func DafYomiFor(t time.Time) DafYomi {
-	g := hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}
+	g := hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()}
 	absDay := hebrew.AbsoluteFromJDN(hebrew.GregorianToJDN(g.Year, g.Month, g.Day))
 	return dafForAbs(absDay)
 }

@@ -107,6 +107,8 @@ func main() {
 		err = cmdMethods(os.Args[2:])
 	case "explain":
 		err = cmdExplain(os.Args[2:])
+	case "docs":
+		err = cmdDocs(os.Args[2:])
 	case "version", "--version", "-v":
 		fmt.Println(version)
 	case "help", "-h", "--help":
@@ -138,6 +140,7 @@ Commands:
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
+  docs       Regenerate docs/ from the method registry
   version    Print version
 
 Common flags: --lat --lon --elev --tz --json
@@ -163,7 +166,7 @@ func cmdConvert(args []string) error {
 		if err != nil {
 			return err
 		}
-		g := hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}
+		g := hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()}
 		var h hebrew.Date
 		if *julian {
 			h = hebrew.JulianToHebrew(g)
@@ -220,7 +223,7 @@ func cmdDate(args []string) error {
 	if err != nil {
 		return err
 	}
-	g := hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}
+	g := hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()}
 	h := hebrew.GregorianToHebrew(g)
 	out := map[string]any{
 		"gregorian":   t.Format("2006-01-02"),
@@ -302,7 +305,7 @@ func cmdHolidays(args []string) error {
 	// Determine Hebrew year.
 	var hy int
 	if t, err := time.Parse("2006-01-02", pa[0]); err == nil {
-		hy = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}).Year
+		hy = hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()}).Year
 	} else {
 		fmt.Sscanf(pa[0], "%d", &hy)
 	}
@@ -430,7 +433,7 @@ func cmdParsha(args []string) error {
 	if err != nil {
 		return err
 	}
-	h := hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+	h := hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
 	p := observance.ParshaFor(h, *israel)
 	names := observance.ParshaNames(p, *hebrewOut)
 	if cf.jsonOut {
@@ -490,13 +493,13 @@ func cmdOmer(args []string) error {
 	if len(pa) == 0 {
 		loc, _ := time.LoadLocation("Asia/Jerusalem")
 		t := time.Now().In(loc)
-		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
 	} else {
 		t, err := time.Parse("2006-01-02", pa[0])
 		if err != nil {
 			return err
 		}
-		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
 	}
 	n := observance.OmerCount(h)
 	if cf.jsonOut {
