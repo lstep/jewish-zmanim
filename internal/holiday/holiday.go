@@ -183,6 +183,71 @@ func Days(y int, diaspora bool) []Observance {
 	// Selichot marker: Ashkenaz starts 25 Elul (informational).
 	add("Selichot", "סליחות", Modern, in(y, 6, []int{25}), "minor")
 
+	// --- Special Shabbatot (Megillah 3-4) ---
+	// Saturday navigation on absolute days.
+	satOnOrBefore := func(h hebrew.Date) hebrew.Date {
+		abs, ok := hebrew.ToAbsolute(h)
+		if !ok {
+			return h
+		}
+		for !hebrew.IsShabbat(abs) {
+			abs--
+		}
+		return hebrew.FromAbsolute(abs)
+	}
+	satBefore := func(h hebrew.Date) hebrew.Date {
+		abs, ok := hebrew.ToAbsolute(h)
+		if !ok {
+			return h
+		}
+		abs--
+		for !hebrew.IsShabbat(abs) {
+			abs--
+		}
+		return hebrew.FromAbsolute(abs)
+	}
+	satAfter := func(h hebrew.Date) hebrew.Date {
+		abs, ok := hebrew.ToAbsolute(h)
+		if !ok {
+			return h
+		}
+		abs++
+		for !hebrew.IsShabbat(abs) {
+			abs++
+		}
+		return hebrew.FromAbsolute(abs)
+	}
+	adarM := 12
+	if hebrew.IsLeap(y) {
+		adarM = 13
+	}
+	// Shekalim: Shabbat of Rosh Chodesh Adar (Adar II in leap years).
+	add("Shabbat Shekalim", "שבת שקלים", SpecialShabbat,
+		[]hebrew.Date{satOnOrBefore(d(y, adarM, 1))}, "minor")
+	// Zachor: Shabbat before Purim (14 Adar[II]).
+	add("Shabbat Zachor", "שבת זכור", SpecialShabbat,
+		[]hebrew.Date{satBefore(d(y, adarM, 14))}, "minor")
+	// HaChodesh: Shabbat of Rosh Chodesh Nisan.
+	hachodesh := satOnOrBefore(d(y, 1, 1))
+	add("Shabbat HaChodesh", "שבת החדש", SpecialShabbat, []hebrew.Date{hachodesh}, "minor")
+	// Parah: Shabbat before Shabbat HaChodesh.
+	if abs, ok := hebrew.ToAbsolute(hachodesh); ok {
+		add("Shabbat Parah", "שבת פרה", SpecialShabbat,
+			[]hebrew.Date{hebrew.FromAbsolute(abs - 7)}, "minor")
+	}
+	// HaGadol: Shabbat before Pesach (14 Nisan).
+	add("Shabbat HaGadol", "שבת הגדול", SpecialShabbat,
+		[]hebrew.Date{satBefore(d(y, 1, 14))}, "minor")
+	// Shuva: first Shabbat after Rosh Hashanah (after 2 Tishri).
+	add("Shabbat Shuva", "שבת שובה", SpecialShabbat,
+		[]hebrew.Date{satAfter(d(y, 7, 2))}, "minor")
+	// Chazon: Shabbat before Tisha B'Av (on/before 8 Av).
+	add("Shabbat Chazon", "שבת חזון", SpecialShabbat,
+		[]hebrew.Date{satOnOrBefore(d(y, 5, 8))}, "minor")
+	// Nachamu: Shabbat after Tisha B'Av (after 9 Av).
+	add("Shabbat Nachamu", "שבת נחמו", SpecialShabbat,
+		[]hebrew.Date{satAfter(d(y, 5, 9))}, "minor")
+
 	// --- Rosh Chodesh of next year (informational, belongs to next cycle
 	// but commonly listed): skip - CLI shows per-month.
 
