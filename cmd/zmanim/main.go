@@ -14,6 +14,7 @@ import (
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
 	"github.com/lstep/jewish-zmanim/internal/holiday"
+	"github.com/lstep/jewish-zmanim/internal/observance"
 	"github.com/lstep/jewish-zmanim/internal/solar"
 	"github.com/lstep/jewish-zmanim/internal/zmanim"
 )
@@ -94,6 +95,12 @@ func main() {
 		err = cmdMolad(os.Args[2:])
 	case "holidays":
 		err = cmdHolidays(os.Args[2:])
+	case "parsha":
+		err = cmdParsha(os.Args[2:])
+	case "daf":
+		err = cmdDaf(os.Args[2:])
+	case "omer":
+		err = cmdOmer(os.Args[2:])
 	case "zmanim":
 		err = cmdZmanim(os.Args[2:])
 	case "methods":
@@ -125,6 +132,9 @@ Commands:
   date       Show Hebrew date (+ weekday) for a Gregorian date
   molad      Show molad (conjunction) times for a Hebrew year
   holidays   List festivals/fasts for a Hebrew year (--times for halachic times)
+  parsha     Weekly Torah portion for a date (--israel, --year for full schedule)
+  daf        Daf Yomi for a date
+  omer       Omer count for a date
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
@@ -372,6 +382,136 @@ func cmdHolidays(args []string) error {
 			line += " | " + strings.Join(r.Times, ", ")
 		}
 		fmt.Println(line)
+	}
+	return nil
+}
+
+func cmdParsha(args []string) error {
+	fs := flag.NewFlagSet("parsha", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	israel := fs.Bool("israel", false, "Israel schedule (1-day Yom Tov)")
+	year := fs.Int("year", 0, "Hebrew year: print full weekly schedule")
+	hebrewOut := fs.Bool("hebrew", false, "Hebrew portion names")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim parsha [YYYY-MM-DD] [--israel] [--year N] [--hebrew] [--json]")
+	}
+	fa, pa := splitArgs(args, map[string]bool{"israel": true, "hebrew": true, "json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	if *year != 0 {
+		sched := observance.WeeklySchedule(*year, *israel)
+		if cf.jsonOut {
+			type row struct {
+				Date   string   `json:"date"`
+				Parsha []string `json:"parsha"`
+			}
+			rows := []row{}
+			for _, s := range sched {
+				rows = append(rows, row{s.Date.String(), observance.ParshaNames(s.Parsha, *hebrewOut)})
+			}
+			return json.NewEncoder(os.Stdout).Encode(rows)
+		}
+		for _, s := range sched {
+			names := observance.ParshaNames(s.Parsha, *hebrewOut)
+			lbl := "(Yom Tov)"
+			if len(names) > 0 {
+				lbl = strings.Join(names, ", ")
+			}
+			fmt.Printf("%-18s %s\n", s.Date, lbl)
+		}
+		return nil
+	}
+	if len(pa) != 1 {
+		return fmt.Errorf("parsha needs a date (or --year)")
+	}
+	t, err := time.Parse("2006-01-02", pa[0])
+	if err != nil {
+		return err
+	}
+	h := hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+	p := observance.ParshaFor(h, *israel)
+	names := observance.ParshaNames(p, *hebrewOut)
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"date": pa[0], "hebrew": h.String(), "parsha": names,
+			"special": observance.SpecialParsha(h),
+		})
+	}
+	if len(names) == 0 {
+		fmt.Println("No weekly parsha (Yom Tov or special reading)")
+	} else {
+		fmt.Println(strings.Join(names, ", "))
+	}
+	if sp := observance.SpecialParsha(h); sp != "" {
+		fmt.Println("Special: " + sp)
+	}
+	return nil
+}
+
+func cmdDaf(args []string) error {
+	fs := flag.NewFlagSet("daf", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim daf [YYYY-MM-DD] [--json]") }
+	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	var t time.Time
+	var err error
+	if len(pa) == 0 {
+		t = time.Now()
+	} else {
+		t, err = time.Parse("2006-01-02", pa[0])
+		if err != nil {
+			return err
+		}
+	}
+	d := observance.DafYomiFor(t)
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(d)
+	}
+	fmt.Printf("%s %s %d (daf yomi cycle %d, day %d)\n", d.Tractate, d.Hebrew, d.Daf, d.Cycle, d.Index+1)
+	return nil
+}
+
+func cmdOmer(args []string) error {
+	fs := flag.NewFlagSet("omer", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim omer [YYYY-MM-DD] [--json]") }
+	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	var h hebrew.Date
+	if len(pa) == 0 {
+		loc, _ := time.LoadLocation("Asia/Jerusalem")
+		t := time.Now().In(loc)
+		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+	} else {
+		t, err := time.Parse("2006-01-02", pa[0])
+		if err != nil {
+			return err
+		}
+		h = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()})
+	}
+	n := observance.OmerCount(h)
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"hebrew": h.String(), "omer": n,
+			"shmita": observance.IsShmita(h.Year), "yovel": observance.IsYovelCandidate(h.Year),
+		})
+	}
+	if n > 0 {
+		fmt.Printf("%s: Omer %d of 49\n", h, n)
+	} else {
+		fmt.Printf("%s: not in Omer period\n", h)
+	}
+	if observance.IsShmita(h.Year) {
+		fmt.Println("Shmita year")
 	}
 	return nil
 }
