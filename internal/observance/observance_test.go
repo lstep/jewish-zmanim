@@ -82,3 +82,35 @@ func TestOmerAndShmita(t *testing.T) {
 		t.Fatal("shmita check failed (5782 was shmita)")
 	}
 }
+
+func TestYahrzeit(t *testing.T) {
+	// 15 Nisan 5784 -> 15 Nisan 5785.
+	if g := YahrzeitInYear(hebrew.Date{Year: 5784, Month: 1, Day: 15}, 5785); g != (hebrew.Date{Year: 5785, Month: 1, Day: 15}) {
+		t.Fatalf("nisan: %v", g)
+	}
+	// 30 Cheshvan clamps to the last day of Cheshvan in a 29-day year.
+	shortYear := 0
+	for y := 5770; y < 5800; y++ {
+		if _, ok := hebrew.ToAbsolute(hebrew.Date{Year: y, Month: 8, Day: 30}); !ok {
+			shortYear = y
+			break
+		}
+	}
+	if shortYear == 0 {
+		t.Skip("no 29-day Cheshvan year in range")
+	}
+	g := YahrzeitInYear(hebrew.Date{Year: shortYear - 1, Month: 8, Day: 30}, shortYear)
+	if g.Month != 8 || g.Day != 29 {
+		t.Fatalf("cheshvan clamp: got %v", g)
+	}
+	// Adar -> Adar II in leap year 5784.
+	g = YahrzeitInYear(hebrew.Date{Year: 5782, Month: 12, Day: 14}, 5784)
+	if g.Month != 13 || g.Day != 14 {
+		t.Fatalf("adar leap: got %v", g)
+	}
+	// Adar II -> Adar in common year 5785.
+	g = YahrzeitInYear(hebrew.Date{Year: 5784, Month: 13, Day: 10}, 5785)
+	if g.Month != 12 || g.Day != 10 {
+		t.Fatalf("adarII common: got %v", g)
+	}
+}

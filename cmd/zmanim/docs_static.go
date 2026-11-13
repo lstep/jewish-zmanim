@@ -42,8 +42,8 @@ Applied in order after the raw molad of Tishrei:
 - Hebrew <-> absolute day <-> JDN <-> proleptic Gregorian and Julian.
 - JDN(abs) = abs + 347997 (abs day 1 = Monday, JDN 347998).
 - Month numbering is Nisan-based (Nisan = 1 ... Elul = 6, Tishrei = 7).
-- Adar handling: month 13 = Adar I in leap years; month 12 = Adar II.
-  In non-leap years month 12 is plain Adar (29 days).
+- Adar handling: month 12 = Adar I (leap) or plain Adar (common);
+  month 13 = Adar II (leap only).
 
 ## Year types
 
@@ -154,10 +154,13 @@ as candidate only.
 zmanim molad YEAR prints molad times (Jerusalem) and the Rosh Chodesh
 declaration day after the four dechiyot.
 
-## Yahrzeit (planned)
+## Yahrzeit
 
-Rules: same Hebrew date next year; 30 Cheshvan/Kislev observed 29 (or 1 of
-next month); Adar I -> Adar II in leap years per custom. Not yet implemented.
+zmanim yahrzeit '10 Tevet 5780' lists upcoming occurrences (default 5 years,
+--years N). Rules: same Hebrew month/day; Adar observed in Adar II of leap
+years (and Adar II in common years); a day that does not exist (30 Cheshvan/
+Kislev in a short year) is observed on the last day of that month; never
+postponed for Shabbat/Yom Tov.
 
 ## Birkat HaChama (planned)
 
@@ -174,7 +177,7 @@ const cliDoc = `# CLI Reference
 
 | Command | Purpose |
 |---|---|
-| convert | Hebrew <-> Gregorian/JDN/Julian date conversion |
+| convert | Hebrew <-> Gregorian/JDN/Julian conversion; accepts '15 Nisan 5784' |
 | date | Hebrew date for a Gregorian date |
 | molad | Molad times + Rosh Chodesh for a Hebrew year |
 | zmanim | All zmanim for location/date/opinion |
@@ -182,6 +185,7 @@ const cliDoc = `# CLI Reference
 | parsha | Weekly portion (--year N schedule, --israel, --hebrew) |
 | daf | Daf Yomi for a date |
 | omer | Omer count + Shmita/Yovel flags |
+| yahrzeit | Yahrzeit dates for a Hebrew date |
 | methods | List all zmanim method IDs |
 | explain <id> | Full documentation for one method |
 | docs | Regenerate docs/ from the registry |
