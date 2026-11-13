@@ -20,7 +20,7 @@ func TestPesach5784(t *testing.T) {
 	il := Days(5784, false)
 	di := Days(5784, true)
 	p1 := find(il, "Pesach I")
-	if p1 == nil || p1.Dates[0] != (hebrew.Date{5784, 1, 15}) {
+	if p1 == nil || p1.Dates[0] != (hebrew.Date{Year: 5784, Month: 1, Day: 15}) {
 		t.Fatalf("Pesach I Israel: %+v", p1)
 	}
 	if len(p1.Dates) != 1 {
@@ -61,7 +61,7 @@ func TestSukkotIsraelDiaspora(t *testing.T) {
 		t.Fatal("diaspora needs Simchat Torah")
 	}
 	sa := find(il, "Shemini Atzeret / Simchat Torah")
-	if sa == nil || sa.Dates[0] != (hebrew.Date{5784, 7, 22}) {
+	if sa == nil || sa.Dates[0] != (hebrew.Date{Year: 5784, Month: 7, Day: 22}) {
 		t.Fatalf("Israel SA/ST: %+v", sa)
 	}
 }

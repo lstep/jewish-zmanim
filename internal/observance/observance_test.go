@@ -57,11 +57,11 @@ func TestParsha5784(t *testing.T) {
 		}
 	}
 	// 15 Nisan 5784 (Pesach) -> no parsha.
-	if p := ParshaFor(hebrew.Date{5784, 1, 15}, true); p != nil {
+	if p := ParshaFor(hebrew.Date{Year: 5784, Month: 1, Day: 15}, true); p != nil {
 		t.Fatalf("Pesach should have no parsha, got %v", p)
 	}
 	// 29 Tishri 5784 Shabbat -> Vayeilech or Haazinu region.
-	p := ParshaFor(hebrew.Date{5784, 7, 29}, true)
+	p := ParshaFor(hebrew.Date{Year: 5784, Month: 7, Day: 29}, true)
 	if p == nil {
 		t.Fatal("expected parsha on 29 Tishri")
 	}
@@ -69,13 +69,13 @@ func TestParsha5784(t *testing.T) {
 
 func TestOmerAndShmita(t *testing.T) {
 	// 16 Nisan = Omer 1; 5 Sivan = Omer 49; 6 Sivan = 0.
-	if n := OmerCount(hebrew.Date{5784, 1, 16}); n != 1 {
+	if n := OmerCount(hebrew.Date{Year: 5784, Month: 1, Day: 16}); n != 1 {
 		t.Fatalf("omer1=%d", n)
 	}
-	if n := OmerCount(hebrew.Date{5784, 3, 5}); n != 49 {
+	if n := OmerCount(hebrew.Date{Year: 5784, Month: 3, Day: 5}); n != 49 {
 		t.Fatalf("omer49=%d", n)
 	}
-	if n := OmerCount(hebrew.Date{5784, 3, 6}); n != 0 {
+	if n := OmerCount(hebrew.Date{Year: 5784, Month: 3, Day: 6}); n != 0 {
 		t.Fatalf("after omer=%d", n)
 	}
 	if !IsShmita(5782) || IsShmita(5784) {

@@ -1,0 +1,231 @@
+package main
+
+// Static documentation bodies written by `zmanim docs`. zmanim.md is
+// generated from the registry; these cover the calendar math, customs
+// taxonomy, observances, CLI and oracle sources. Inline code is rendered
+// with single quotes instead of backticks to keep raw string literals simple.
+
+const calendarDoc = `# Hebrew Calendar Mathematics
+
+## Epoch and molad
+
+- Epoch: Beharad — Monday, 5h 204p (i.e. 5h 11m 20s) after sunset, 1 Tishrei year 1
+  (October 7, 3761 BCE proleptic Julian).
+- Mean lunation (synodic month): 29 days, 12 hours, 793 chalakim
+  (1 hour = 1080 chalakim; 1 day = 25,920 chalakim).
+- Molad of Tishrei for year Y is computed from the epoch in integer chalakim:
+  base + (Y-1)*12 months + leapMonths(Y-1) extra months, wrapped mod 25,920/day.
+
+## Leap years (19-year Metonic cycle)
+
+- Leap residues mod 19: {0, 3, 6, 8, 11, 14, 17}.
+- Leap years add Adar I (30 days); Adar II is plain "Adar" (29 days).
+- Year length: 353/354/355 (regular), 383/384/385 (leap) days.
+  Cheshvan and Kislev lengths are derived from the total: the molad-to-molad
+  excess pushes them to 30 or shortens to 29.
+
+## The four rosh-chodesh deferrals (dechiyot)
+
+Applied in order after the raw molad of Tishrei:
+
+1. Molad zaken — if molad >= 18h of the last day of the month, postpone one day.
+2. GaTRaD — if Rosh Hashanah would fall on Sunday, Wednesday, or Friday,
+   postpone one day (avoids Yom Kippur on Shabbat and Hoshana Rabbah on Shabbat).
+3. BeTuTaKaPaT — if a common (non-leap) year would start on Shabbat
+   (1 Tishrei = Saturday), postpone one day (avoids 31-day Cheshvan).
+4. Lo ADU Rosh — in a leap year where Rosh Hashanah would fall on Tuesday and
+   the molad is after 9h 204p (daytime), postpone one day
+   (avoids the 2-day Rosh Chodesh Adar II on Shabbat).
+
+## Date conversions
+
+- Hebrew <-> absolute day <-> JDN <-> proleptic Gregorian and Julian.
+- JDN(abs) = abs + 347997 (abs day 1 = Monday, JDN 347998).
+- Month numbering is Nisan-based (Nisan = 1 ... Elul = 6, Tishrei = 7).
+- Adar handling: month 13 = Adar I in leap years; month 12 = Adar II.
+  In non-leap years month 12 is plain Adar (29 days).
+
+## Year types
+
+Named by (days in Cheshvan, days in Kislev): KM (30/29), ChK (29/30),
+ShK (30/30), defective (29/29), plus leap variants. Parsha doubling and some
+fast-postponement rules depend on year type.
+`
+
+const customsDoc = `# Customs and Opinions Taxonomy
+
+Zmanim customs differ in independent axes:
+
+## 1. Day-span base for halachic hours
+
+What "12 halachic hours" means — the divisor for sof zman shema,
+chatzot, plag, mincha times:
+
+| Opinion | Day span | Notes |
+|---|---|---|
+| GRA / Baal HaTanya | sunrise -> sunset | Vilna Gaon, Chabad |
+| MGA 72-minute | sunrise-72min -> sunset+72min | Magen Avraham fixed variant |
+| MGA degrees | alos 16.1deg -> tzeit 8.5deg | Magen Avraham degree variant |
+| Ahavat Shalom | alos 16.1deg -> tzais 3.8deg | R. Yaakov Moshe Hillel |
+| Ateret Torah | sunset -> sunset fixed | fixed day span |
+| Fixed-minute zmanis | e.g. sunrise-60 -> sunset+60 | some Israeli customs |
+
+## 2. Alos (dawn) definitions
+
+Degree-based: 16.1 (~72min), 19.5 (~90min), 19.8, 18, 26, 16.9 (Baal Hatanya).
+Fixed-minute: 60/72/90/96/120 min before sunrise.
+
+## 3. Tzeit (nightfall) definitions
+
+Degree-based catalog (21 opinions): 3.7, 3.8 (Ahavat Shalom/Geonim),
+4.42, 4.66, 4.8, 5.95, 6.45 (Tukatzinsky), 7.083 (3 medium stars),
+7.65, 7.67, 8.5 (3 small stars), 9.3, 9.5, 9.75, 10.2, 11, 12, 16.1, 18,
+19.8, 26.
+Fixed-minute: 42/50/60/72/90/96/120 min after sunset.
+Rabbeinu Tam: 72 min (= 4 mil) after sunset.
+
+## 4. Misheyakir (tefillin/tallit)
+
+Degrees 7.65 through 12.85; 10.2 deg is the common machmir, 11.5 common.
+
+## 5. Candle lighting / havdalah
+
+Offsets before shkiah: 18 (most common), 20, 30, 40/45 (Jerusalem custom).
+Never light before plag ha-mincha in summer when it precedes the offset.
+Yom Tov sheni lighting is after tzeit of first day.
+
+## 6. Fast boundaries
+
+- Minor fasts: alos -> tzeit.
+- Tisha B'Av and Yom Kippur end: sunset -> tzeit (stricter).
+- Ta'anit Esther: some read megillah until alos, some have leniency.
+- Fast on Friday/Erev Shabbat may begin earlier to allow seudah.
+- Postponements: Tisha B'Av never on Shabbat (observed Sunday);
+  fasts on erev Yom Tov move accordingly.
+
+## 7. Polar latitudes
+
+Above ~66.5 deg latitude, sun may not rise/set for days. Degree-based
+methods may have no solution (reported as absent); fixed-minute and
+Rabbeinu-Tam-style methods remain defined. Ben Ish Chai polar opinions
+exist; see RESEARCH.md.
+`
+
+const observancesDoc = `# Observances
+
+## Parashat HaShavua
+
+54 weekly portions computed with the Bromberg/Shabbat-cycle algorithm
+(pyluach, University of Toronto) ported to Go — simulates each Shabbat of
+the Jewish year, handling:
+
+- Double portions when a non-leap year has 54 Shabbatot with readings, or a
+  leap year has 53, driven by year type (Cheshvan/Kislev lengths).
+- Festival interruptions: Pesach (all days parshaless), Shavuot, RH,
+  Yom Kippur, Sukkot/Shemini Atzeret/Simchat Torah days.
+- Israel vs Diaspora (2nd Yom Tov days add interruptions -> more doubles).
+- Special Shabbatot: Shekalim (Rosh Chodesh Adar), Zachor (Shabbat before
+  Purim), Parah (last Shabbat before Pesach), Hachodesh (Rosh Chodesh Nisan).
+- Vezos Haberachah (53) is never a weekly portion.
+
+Commands: zmanim parsha YYYY-MM-DD --israel|--hebrew;
+zmanim parsha --year 5784 prints the full weekly schedule.
+
+## Daf Yomi
+
+2,711-daf cycle (~7.5 years), 40 tractate entries summing exactly to 2,711
+(each contributes blat-1 pages; dafim numbered from 2). Table ported from
+hebcal's dafyomi.c. Meilah volume = Meilah(22)+Kinnim(4)+Tamid(9)+Middot(5).
+Epoch: cycle 14 began 2020-01-05 (Berachot 2). Cycle N dates derive
+arithmetically from the epoch.
+
+## Omer
+
+Count 1-49 from 16 Nisan to 5 Sivan. Lag BaOmer = 18 Iyar (33).
+
+## Shmita / Yovel
+
+Shmita: Hebrew year mod 7 == 0 (5782 was Shmita). Yovel candidate: mod 50 == 0
+(5780 nominal). Actual Yovel proclamation depends on Sanhedrin — reported
+as candidate only.
+
+## Molad / Rosh Chodesh
+
+zmanim molad YEAR prints molad times (Jerusalem) and the Rosh Chodesh
+declaration day after the four dechiyot.
+
+## Yahrzeit (planned)
+
+Rules: same Hebrew date next year; 30 Cheshvan/Kislev observed 29 (or 1 of
+next month); Adar I -> Adar II in leap years per custom. Not yet implemented.
+
+## Birkat HaChama (planned)
+
+~every 28 years when the sun returns to its creation position (spring,
+Nissan-Adar window). Requires solar-elongation computation; not yet
+implemented. Oracle: torahcalc /api/hachama.
+`
+
+const cliDoc = `# CLI Reference
+
+    zmanim <command> [flags] [date]
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| convert | Hebrew <-> Gregorian/JDN/Julian date conversion |
+| date | Hebrew date for a Gregorian date |
+| molad | Molad times + Rosh Chodesh for a Hebrew year |
+| zmanim | All zmanim for location/date/opinion |
+| holidays | Festivals/fasts for a Hebrew year (--times adds candle/havdalah) |
+| parsha | Weekly portion (--year N schedule, --israel, --hebrew) |
+| daf | Daf Yomi for a date |
+| omer | Omer count + Shmita/Yovel flags |
+| methods | List all zmanim method IDs |
+| explain <id> | Full documentation for one method |
+| docs | Regenerate docs/ from the registry |
+| version | Print version |
+
+## Common flags
+
+--lat, --lon, --elev, --tz (IANA, embedded tzdata), --json,
+--opinion (gra|mga-72|mga|ahavat-shalom|ateret-torah), --methods/--only
+to select method IDs.
+
+Flags may appear before or after positional arguments. Dates accept
+YYYY-MM-DD or 'D Month YYYY' Hebrew forms.
+
+All calculations are local-time based on the named timezone; DST transitions
+use civil rules of that zone.
+`
+
+const oraclesDoc = `# Oracle Sources (live validation)
+
+Independent public APIs used to validate this implementation. Live tests
+are opt-in (-tags=live or ZMANIM_LIVE=1) and respect rate limits.
+
+| Source | Endpoints | Covers |
+|---|---|---|
+| Hebcal | /zmanim, /hebcal, /shabbat, /converter, /leyning, /yahrzeit | zmanim (all opinions), holidays, parsha, conversions; sec=1 precision; i=on for Israel |
+| Am Hazak | /api/zmanim, /api/shabbat-times, /api/city-search | zmanim, shabbat times |
+| TorahCalc | /api/zmanim, /api/dailylearning, /api/dateconverter, /api/hachama | zmanim, 12 daily-learning cycles, Birkat HaChama |
+| OU | getCalendarData.php | zmanim |
+| sunrise-sunset.org | /v2 | independent solar engine check |
+| zmanapi.com | REST | zmanim incl. yom-tov day logic |
+| Shas.org | /daf-yomi-api/?date= | Daf Yomi |
+
+## Tolerances
+
+- Solar endpoints (sunrise/sunset): +/- 2-4 minutes vs oracles.
+- Degree-based zmanim: +/- 2-3 minutes (solar model differences).
+- Daf Yomi, parsha, Omer, conversions: exact match.
+
+## HTML sources (manual spot-check)
+
+amhazak.com/shabbat-times, chabad.org candle-lighting pages, MyZmanim —
+brittle to scrape, used for manual verification only.
+
+See RESEARCH.md for full endpoint details, rate-limit notes, and opinion
+mapping tables.
+`

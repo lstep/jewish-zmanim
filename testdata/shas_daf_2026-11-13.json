@@ -1,0 +1,17 @@
+{
+    "current_daf": {
+        "masechta": "Bechoros",
+        "key": "bechoros",
+        "daf": 56
+    },
+    "cycle": {
+        "number": 14,
+        "label": "14th cycle"
+    },
+    "next_masechta": {
+        "name": "Arachin",
+        "key": "arachin",
+        "starts": "2026-11-19"
+    },
+    "date": "2026-11-13"
+}
