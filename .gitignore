@@ -31,3 +31,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+.devin
+.keep-the-why
+DASHBOARD.md
+AGENTS.md
+context/
+bin/

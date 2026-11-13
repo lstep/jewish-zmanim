@@ -1,0 +1,372 @@
+// Command zmanim calculates Hebrew dates, solar times (zmanim), holidays
+// and observances. Dependency-free; embeds the IANA tz database.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"strings"
+	"time"
+	_ "time/tzdata"
+
+	"github.com/lstep/jewish-zmanim/internal/hebrew"
+	"github.com/lstep/jewish-zmanim/internal/solar"
+	"github.com/lstep/jewish-zmanim/internal/zmanim"
+)
+
+var version = "dev"
+
+type commonFlags struct {
+	lat, lon, elev float64
+	tz             string
+	jsonOut        bool
+}
+
+func parseCommon(fs *flag.FlagSet) *commonFlags {
+	c := &commonFlags{}
+	fs.Float64Var(&c.lat, "lat", 31.778, "latitude")
+	fs.Float64Var(&c.lon, "lon", 35.235, "longitude (east positive)")
+	fs.Float64Var(&c.elev, "elev", 0, "elevation meters")
+	fs.StringVar(&c.tz, "tz", "Asia/Jerusalem", "IANA timezone")
+	fs.BoolVar(&c.jsonOut, "json", false, "JSON output")
+	return c
+}
+
+func (c *commonFlags) place() (solar.Place, error) {
+	loc, err := time.LoadLocation(c.tz)
+	if err != nil {
+		return solar.Place{}, fmt.Errorf("timezone %q: %w", c.tz, err)
+	}
+	return solar.Place{Lat: c.lat, Lon: c.lon, Elev: c.elev, Loc: loc}, nil
+}
+
+// splitArgs separates flag args from positional args so flags may appear
+// after positional arguments (Go's flag package stops at the first
+// positional). boolFlags lists flag names that take no value.
+func splitArgs(args []string, boolFlags map[string]bool) (flags, pos []string) {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if strings.HasPrefix(a, "-") {
+			flags = append(flags, a)
+			name := strings.TrimLeft(a, "-")
+			if j := strings.IndexByte(name, '='); j >= 0 {
+				name = name[:j]
+			}
+			if !boolFlags[name] && !strings.Contains(a, "=") && i+1 < len(args) {
+				flags = append(flags, args[i+1])
+				i++
+			}
+			continue
+		}
+		pos = append(pos, a)
+	}
+	return
+}
+
+func parseDate(s string, loc *time.Location) (time.Time, error) {
+	if s == "" {
+		return time.Now().In(loc), nil
+	}
+	for _, layout := range []string{"2006-01-02", "2006-01-02T15:04", time.RFC3339} {
+		if t, err := time.ParseInLocation(layout, s, loc); err == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("bad date %q (want YYYY-MM-DD)", s)
+}
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+		os.Exit(2)
+	}
+	var err error
+	switch os.Args[1] {
+	case "convert":
+		err = cmdConvert(os.Args[2:])
+	case "date":
+		err = cmdDate(os.Args[2:])
+	case "molad":
+		err = cmdMolad(os.Args[2:])
+	case "zmanim":
+		err = cmdZmanim(os.Args[2:])
+	case "methods":
+		err = cmdMethods(os.Args[2:])
+	case "explain":
+		err = cmdExplain(os.Args[2:])
+	case "version", "--version", "-v":
+		fmt.Println(version)
+	case "help", "-h", "--help":
+		usage()
+	default:
+		fmt.Fprintf(os.Stderr, "unknown command %q\n", os.Args[1])
+		usage()
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+}
+
+func usage() {
+	fmt.Fprint(os.Stderr, `zmanim - Jewish calendar and zmanim calculator
+
+Usage: zmanim <command> [flags]
+
+Commands:
+  convert    Convert between Gregorian and Hebrew dates
+  date       Show Hebrew date (+ weekday) for a Gregorian date
+  molad      Show molad (conjunction) times for a Hebrew year
+  zmanim     Compute zmanim for a location/date
+  methods    List all zmanim methods
+  explain    Show documentation for a method
+  version    Print version
+
+Common flags: --lat --lon --elev --tz --json
+`)
+}
+
+func cmdConvert(args []string) error {
+	fs := flag.NewFlagSet("convert", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim convert <--g2h 2024-04-09 | --h2g 15 1 5784>") }
+	g2h := fs.Bool("g2h", false, "Gregorian -> Hebrew")
+	h2g := fs.Bool("h2g", false, "Hebrew -> Gregorian (args: day month year)")
+	julian := fs.Bool("julian", false, "use Julian calendar")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	switch {
+	case *g2h:
+		if fs.NArg() != 1 {
+			return fmt.Errorf("convert --g2h needs YYYY-MM-DD")
+		}
+		t, err := time.Parse("2006-01-02", fs.Arg(0))
+		if err != nil {
+			return err
+		}
+		g := hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}
+		var h hebrew.Date
+		if *julian {
+			h = hebrew.JulianToHebrew(g)
+		} else {
+			h = hebrew.GregorianToHebrew(g)
+		}
+		fmt.Println(h.String())
+	case *h2g:
+		if fs.NArg() != 3 {
+			return fmt.Errorf("convert --h2g needs day month year")
+		}
+		var d, m, y int
+		fmt.Sscanf(fs.Arg(0), "%d", &d)
+		fmt.Sscanf(fs.Arg(1), "%d", &m)
+		fmt.Sscanf(fs.Arg(2), "%d", &y)
+		h := hebrew.Date{Year: y, Month: m, Day: d}
+		var g hebrew.GregorianDate
+		var ok bool
+		if *julian {
+			g, ok = hebrew.HebrewToJulian(h)
+		} else {
+			g, ok = hebrew.HebrewToGregorian(h)
+		}
+		if !ok {
+			return fmt.Errorf("invalid Hebrew date %v", h)
+		}
+		fmt.Printf("%04d-%02d-%02d\n", g.Year, g.Month, g.Day)
+	default:
+		return fmt.Errorf("specify --g2h or --h2g")
+	}
+	return nil
+}
+
+func firstOrEmpty(s []string) string {
+	if len(s) == 0 {
+		return ""
+	}
+	return s[0]
+}
+
+func cmdDate(args []string) error {
+	fs := flag.NewFlagSet("date", flag.ContinueOnError)
+	cf := parseCommon(fs)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim date [YYYY-MM-DD] [--tz ...] [--json]") }
+	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	p, err := cf.place()
+	if err != nil {
+		return err
+	}
+	t, err := parseDate(firstOrEmpty(pa), p.Loc)
+	if err != nil {
+		return err
+	}
+	g := hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}
+	h := hebrew.GregorianToHebrew(g)
+	out := map[string]any{
+		"gregorian":   t.Format("2006-01-02"),
+		"weekday":     t.Weekday().String(),
+		"hebrew":      h.String(),
+		"hebrew_year": h.Year, "hebrew_month": hebrew.MonthName(h.Month), "hebrew_day": h.Day,
+		"leap": hebrew.IsLeap(h.Year),
+	}
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(out)
+	}
+	fmt.Printf("%s %s\nHebrew: %s (year %d, %s)\n", out["gregorian"], out["weekday"], h, h.Year, hebrew.MonthName(h.Month))
+	return nil
+}
+
+func cmdMolad(args []string) error {
+	fs := flag.NewFlagSet("molad", flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim molad <hebrew-year> [--json]") }
+	jsonOut := fs.Bool("json", false, "")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		return fmt.Errorf("molad needs a Hebrew year")
+	}
+	var y int
+	fmt.Sscanf(fs.Arg(0), "%d", &y)
+	// Print molad of each month + RH.
+	type row struct {
+		Month  string `json:"month"`
+		AbsDay int    `json:"abs_day"`
+		Time   string `json:"time"`
+	}
+	rows := []row{}
+	names := []struct {
+		m    int
+		name string
+	}{
+		{7, "Tishri"}, {8, "Cheshvan"}, {9, "Kislev"}, {10, "Tevet"},
+		{11, "Shvat"}, {12, "Adar"}, {13, "Adar II"}, {1, "Nisan"}, {2, "Iyar"},
+		{3, "Sivan"}, {4, "Tammuz"}, {5, "Av"}, {6, "Elul"},
+	}
+	for _, nm := range names {
+		abs, ch, ok := hebrew.Molad(y, nm.m)
+		if !ok {
+			continue
+		}
+		hh, mm, ss := hebrew.MoladTime(ch)
+		rows = append(rows, row{nm.name, abs, fmt.Sprintf("%02d:%02d:%02d", hh, mm, ss)})
+	}
+	if *jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(rows)
+	}
+	rh := hebrew.RoshHashanah(y)
+	fmt.Printf("Moladot for Hebrew year %d (Rosh Hashanah abs day %d):\n", y, rh)
+	for _, r := range rows {
+		fmt.Printf("  %-10s abs day %6d  %s\n", r.Month, r.AbsDay, r.Time)
+	}
+	return nil
+}
+
+func cmdZmanim(args []string) error {
+	fs := flag.NewFlagSet("zmanim", flag.ContinueOnError)
+	cf := parseCommon(fs)
+	opinion := fs.String("opinion", "gra", "opinion: gra|mga|mga-72|ahavat-shalom|ateret-torah")
+	methods := fs.String("methods", "", "comma-separated method IDs (default: common set)")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim zmanim [YYYY-MM-DD] [--lat --lon --tz] [--opinion gra] [--methods a,b] [--json]")
+	}
+	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	op, ok := zmanim.OpinionByID(*opinion)
+	if !ok {
+		return fmt.Errorf("unknown opinion %q (see zmanim methods)", *opinion)
+	}
+	p, err := cf.place()
+	if err != nil {
+		return err
+	}
+	t, err := parseDate(firstOrEmpty(pa), p.Loc)
+	if err != nil {
+		return err
+	}
+	day := zmanim.NewEngine(p, t, op).Compute()
+
+	// Default method set.
+	ids := []string{
+		"sunrise", "sunset", "solar-noon",
+		"alos-16.1", "misheyakir-11.5", "misheyakir-10.2",
+		"sof-zman-shema", "sof-zman-tefila", "chatzot",
+		"mincha-gedola", "mincha-ketana", "plag",
+		"tzeit-7.083", "tzeit-8.5", "tzeit-rabbeinu-tam",
+		"candle-lighting-18", "havdalah",
+	}
+	if *methods != "" {
+		ids = strings.Split(*methods, ",")
+	}
+	out := map[string]any{
+		"date": t.Format("2006-01-02"), "tz": p.Loc.String(),
+		"lat": p.Lat, "lon": p.Lon, "opinion": op.ID,
+		"zmanim": map[string]string{},
+	}
+	zm := out["zmanim"].(map[string]string)
+	fmt.Fprintf(os.Stderr, "# opinion %s (%s)\n", op.ID, op.Name)
+	for _, id := range ids {
+		if tt, ok := zmanim.ComputeMethod(day, id); ok {
+			zm[id] = tt.Format("15:04:05")
+		} else {
+			zm[id] = "n/a"
+		}
+	}
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(out)
+	}
+	for _, id := range ids {
+		m, _ := zmanim.MethodByID(id)
+		name := id
+		if m != nil {
+			name = m.Name
+		}
+		fmt.Printf("%-38s %s\n", name, zm[id])
+	}
+	return nil
+}
+
+func cmdMethods(args []string) error {
+	fs := flag.NewFlagSet("methods", flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim methods [--json]") }
+	jsonOut := fs.Bool("json", false, "")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(zmanim.Registry())
+	}
+	for _, m := range zmanim.Registry() {
+		fmt.Printf("%-24s %-42s %s\n", m.ID, m.Name, m.Category)
+	}
+	return nil
+}
+
+func cmdExplain(args []string) error {
+	fs := flag.NewFlagSet("explain", flag.ContinueOnError)
+	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim explain <method-id> [--json]") }
+	jsonOut := fs.Bool("json", false, "")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
+		return fmt.Errorf("explain needs a method id")
+	}
+	m, ok := zmanim.MethodByID(fs.Arg(0))
+	if !ok {
+		return fmt.Errorf("unknown method %q", fs.Arg(0))
+	}
+	if *jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(m)
+	}
+	fmt.Printf("%s (%s)\n  Hebrew: %s\n  Category: %s\n  Formula: %s\n  Sources: %s\n",
+		m.Name, m.ID, m.Hebrew, m.Category, m.Formula, m.Sources)
+	return nil
+}
