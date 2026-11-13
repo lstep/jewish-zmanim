@@ -68,6 +68,37 @@ func splitArgs(args []string, boolFlags map[string]bool) (flags, pos []string) {
 	return
 }
 
+var hebrewMonthNums = map[string]int{
+	"nissan": 1, "nisan": 1, "iyar": 2, "iyyar": 2, "sivan": 3, "tammuz": 4,
+	"av": 5, "elul": 6, "tishri": 7, "tishrei": 7, "cheshvan": 8, "chesvan": 8,
+	"kislev": 9, "tevet": 10, "shevat": 11, "shvat": 11, "adar": 12, "adar i": 12,
+	"adar ii": 13, "adari": 12, "adarii": 13,
+}
+
+// parseHebrewDate parses "15 Nisan 5784" / "15-Adar-II-5784" -> hebrew.Date.
+func parseHebrewDate(s string) (hebrew.Date, error) {
+	fields := strings.FieldsFunc(s, func(r rune) bool {
+		return r == ' ' || r == '-' || r == ','
+	})
+	if len(fields) < 3 {
+		return hebrew.Date{}, fmt.Errorf("bad Hebrew date %q (want '15 Nisan 5784')", s)
+	}
+	var d hebrew.Date
+	if _, err := fmt.Sscanf(fields[0], "%d", &d.Day); err != nil {
+		return d, fmt.Errorf("bad day in %q", s)
+	}
+	mon := strings.ToLower(strings.Join(fields[1:len(fields)-1], " "))
+	m, ok := hebrewMonthNums[mon]
+	if !ok {
+		return d, fmt.Errorf("unknown Hebrew month %q", mon)
+	}
+	d.Month = m
+	if _, err := fmt.Sscanf(fields[len(fields)-1], "%d", &d.Year); err != nil {
+		return d, fmt.Errorf("bad year in %q", s)
+	}
+	return d, nil
+}
+
 func parseDate(s string, loc *time.Location) (time.Time, error) {
 	if s == "" {
 		return time.Now().In(loc), nil
@@ -101,6 +132,8 @@ func main() {
 		err = cmdDaf(os.Args[2:])
 	case "omer":
 		err = cmdOmer(os.Args[2:])
+	case "yahrzeit":
+		err = cmdYahrzeit(os.Args[2:])
 	case "zmanim":
 		err = cmdZmanim(os.Args[2:])
 	case "methods":
@@ -137,6 +170,7 @@ Commands:
   parsha     Weekly Torah portion for a date (--israel, --year for full schedule)
   daf        Daf Yomi for a date
   omer       Omer count for a date
+  yahrzeit   Yahrzeit dates for a Hebrew date
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
@@ -195,7 +229,20 @@ func cmdConvert(args []string) error {
 		}
 		fmt.Printf("%04d-%02d-%02d\n", g.Year, g.Month, g.Day)
 	default:
-		return fmt.Errorf("specify --g2h or --h2g")
+		// Friendly form: "zmanim convert 15 Nisan 5784".
+		if fs.NArg() > 0 {
+			h, err := parseHebrewDate(strings.Join(fs.Args(), " "))
+			if err != nil {
+				return err
+			}
+			g, ok := hebrew.HebrewToGregorian(h)
+			if !ok {
+				return fmt.Errorf("invalid Hebrew date %v", h)
+			}
+			fmt.Printf("%04d-%02d-%02d\n", g.Year, g.Month, g.Day)
+			return nil
+		}
+		return fmt.Errorf("specify --g2g/--g2h or a Hebrew date like '15 Nisan 5784'")
 	}
 	return nil
 }
@@ -515,6 +562,48 @@ func cmdOmer(args []string) error {
 	}
 	if observance.IsShmita(h.Year) {
 		fmt.Println("Shmita year")
+	}
+	return nil
+}
+
+func cmdYahrzeit(args []string) error {
+	fs := flag.NewFlagSet("yahrzeit", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	years := fs.Int("years", 5, "number of upcoming occurrences")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim yahrzeit <D Month YYYY> [--years N] [--json]")
+	}
+	cf := parseCommon(fs)
+	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	if len(pa) == 0 {
+		return fmt.Errorf("yahrzeit needs a Hebrew date like '10 Tevet 5780'")
+	}
+	h, err := parseHebrewDate(strings.Join(pa, " "))
+	if err != nil {
+		return err
+	}
+	if _, ok := hebrew.ToAbsolute(h); !ok {
+		return fmt.Errorf("invalid Hebrew date %v", h)
+	}
+	type occ struct {
+		Hebrew    string `json:"hebrew"`
+		Gregorian string `json:"gregorian"`
+	}
+	var out []occ
+	for i := 1; i <= *years; i++ {
+		y := h.Year + i
+		yh := observance.YahrzeitInYear(h, y)
+		g, _ := hebrew.HebrewToGregorian(yh)
+		out = append(out, occ{yh.String(), fmt.Sprintf("%04d-%02d-%02d", g.Year, g.Month, g.Day)})
+	}
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(out)
+	}
+	for _, o := range out {
+		fmt.Printf("%-22s %s\n", o.Hebrew, o.Gregorian)
 	}
 	return nil
 }

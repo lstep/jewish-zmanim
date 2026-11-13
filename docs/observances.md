@@ -41,10 +41,13 @@ as candidate only.
 zmanim molad YEAR prints molad times (Jerusalem) and the Rosh Chodesh
 declaration day after the four dechiyot.
 
-## Yahrzeit (planned)
+## Yahrzeit
 
-Rules: same Hebrew date next year; 30 Cheshvan/Kislev observed 29 (or 1 of
-next month); Adar I -> Adar II in leap years per custom. Not yet implemented.
+zmanim yahrzeit '10 Tevet 5780' lists upcoming occurrences (default 5 years,
+--years N). Rules: same Hebrew month/day; Adar observed in Adar II of leap
+years (and Adar II in common years); a day that does not exist (30 Cheshvan/
+Kislev in a short year) is observed on the last day of that month; never
+postponed for Shabbat/Yom Tov.
 
 ## Birkat HaChama (planned)
 

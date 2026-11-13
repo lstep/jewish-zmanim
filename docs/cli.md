@@ -6,7 +6,7 @@
 
 | Command | Purpose |
 |---|---|
-| convert | Hebrew <-> Gregorian/JDN/Julian date conversion |
+| convert | Hebrew <-> Gregorian/JDN/Julian conversion; accepts '15 Nisan 5784' |
 | date | Hebrew date for a Gregorian date |
 | molad | Molad times + Rosh Chodesh for a Hebrew year |
 | zmanim | All zmanim for location/date/opinion |
@@ -14,6 +14,7 @@
 | parsha | Weekly portion (--year N schedule, --israel, --hebrew) |
 | daf | Daf Yomi for a date |
 | omer | Omer count + Shmita/Yovel flags |
+| yahrzeit | Yahrzeit dates for a Hebrew date |
 | methods | List all zmanim method IDs |
 | explain <id> | Full documentation for one method |
 | docs | Regenerate docs/ from the registry |

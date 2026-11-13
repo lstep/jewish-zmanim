@@ -35,8 +35,8 @@ Applied in order after the raw molad of Tishrei:
 - Hebrew <-> absolute day <-> JDN <-> proleptic Gregorian and Julian.
 - JDN(abs) = abs + 347997 (abs day 1 = Monday, JDN 347998).
 - Month numbering is Nisan-based (Nisan = 1 ... Elul = 6, Tishrei = 7).
-- Adar handling: month 13 = Adar I in leap years; month 12 = Adar II.
-  In non-leap years month 12 is plain Adar (29 days).
+- Adar handling: month 12 = Adar I (leap) or plain Adar (common);
+  month 13 = Adar II (leap only).
 
 ## Year types
 
