@@ -1,0 +1,296 @@
+// Package holiday computes the Hebrew festival/fast calendar: which
+// observances fall on which Hebrew dates, Israel vs Diaspora rules,
+// Shabbat postponements, and halachic times (candle lighting, fast
+// boundaries) via the zmanim engine.
+package holiday
+
+import (
+	"time"
+
+	"github.com/lstep/jewish-zmanim/internal/hebrew"
+	"github.com/lstep/jewish-zmanim/internal/solar"
+	"github.com/lstep/jewish-zmanim/internal/zmanim"
+)
+
+// Kind classifies an observance.
+type Kind int
+
+const (
+	YomTov         Kind = iota // festival day(s), work forbidden
+	Fast                       // fast day
+	MinorFestival              // Purim, Chanukah, Tu BiShvat, etc.
+	RoshChodesh                // new month
+	SpecialShabbat             // Shekalim/Zachor/Parah/HaChodesh/HaGadol/Shuva/Chazon/Nachamu
+	Modern                     // modern Israeli days etc.
+)
+
+// Observance is one calendar observance within a Hebrew year.
+type Observance struct {
+	Name         string
+	Hebrew       string
+	Kind         Kind
+	Dates        []hebrew.Date // Hebrew dates of the observance (day 1 first)
+	DiasporaOnly bool          // only listed when diaspora=true
+	IsraelOnly   bool
+	// TimeRule selects how start/end times are computed:
+	//  "yomtov"      : candle erev shkiah-offset; ends tzeit of last day
+	//  "fast-minor"  : alos 16.1 -> tzeit 7.083
+	//  "fast-major"  : shkiah eve -> tzeit (Tisha B'Av/Yom Kippur style)
+	//  "minor"       : informational, no halachic day boundary
+	//  "chanukah"    : candles at nightfall each evening
+	TimeRule string
+}
+
+func d(y, m, day int) hebrew.Date { return hebrew.Date{Year: y, Month: m, Day: day} }
+
+func in(y, m int, days []int) []hebrew.Date {
+	out := make([]hebrew.Date, len(days))
+	for i, dd := range days {
+		out[i] = d(y, m, dd)
+	}
+	return out
+}
+
+// isShabbatH returns whether Hebrew date falls on Shabbat.
+func isShabbatH(h hebrew.Date) bool {
+	abs, ok := hebrew.ToAbsolute(h)
+	return ok && hebrew.IsShabbat(abs)
+}
+
+// addFast appends a fast observance, applying the Shabbat-postponement
+// rules (most fasts move to Sunday; Ta'anit Esther/Bechorot move to
+// Thursday). Returns the effective fast date.
+func fastDate(y, m, day int, moveEarly bool) hebrew.Date {
+	f := d(y, m, day)
+	if !isShabbatH(f) {
+		return f
+	}
+	if moveEarly {
+		// Thursday before (2 days earlier).
+		abs, _ := hebrew.ToAbsolute(f)
+		return hebrew.FromAbsolute(abs - 2)
+	}
+	abs, _ := hebrew.ToAbsolute(f)
+	return hebrew.FromAbsolute(abs + 1) // Sunday
+}
+
+// Days returns all observances of Hebrew year y. diaspora controls
+// one-vs-two-day Yom Tov rules.
+func Days(y int, diaspora bool) []Observance {
+	var out []Observance
+	add := func(name, heb string, k Kind, dates []hebrew.Date, rule string) {
+		out = append(out, Observance{Name: name, Hebrew: heb, Kind: k, Dates: dates, TimeRule: rule})
+	}
+
+	// --- Tishri ---
+	add("Rosh Hashanah", "ראש השנה", YomTov, in(y, 7, []int{1, 2}), "yomtov")
+	// Fast of Gedaliah 3 Tishri (not Shabbat).
+	add("Fast of Gedaliah", "צום גדליה", Fast, []hebrew.Date{fastDate(y, 7, 3, false)}, "fast-minor")
+	// Yom Kippur 10 Tishri.
+	add("Yom Kippur", "יום כיפור", Fast, in(y, 7, []int{10}), "fast-major")
+	// Sukkot 15-21 Tishri everywhere (15 = YT I, 16-21 = chol hamoed).
+	for i, dd := range []int{15, 16, 17, 18, 19, 20, 21} {
+		name, kind, rule := "Chol Hamoed Sukkot", MinorFestival, "minor"
+		if i == 0 {
+			name, kind, rule = "Sukkot I", YomTov, "yomtov"
+		}
+		add(name, "סוכות", kind, []hebrew.Date{d(y, 7, dd)}, rule)
+	}
+	// Shemini Atzeret 22 Tishri (YT everywhere; Simchat Torah same day
+	// in Israel, next day 23 in diaspora).
+	add("Shemini Atzeret", "שמיני עצרת", YomTov, in(y, 7, []int{22}), "yomtov")
+	if diaspora {
+		add("Simchat Torah", "שמחת תורה", YomTov, in(y, 7, []int{23}), "yomtov")
+	} else {
+		// Israel: Simchat Torah is combined with Shemini Atzeret on 22.
+		out[len(out)-1].Name = "Shemini Atzeret / Simchat Torah"
+		out[len(out)-1].Hebrew = "שמיני עצרת / שמחת תורה"
+	}
+	// Hoshana Rabbah 21 Tishri.
+	add("Hoshana Rabbah", "הושענא רבה", MinorFestival, in(y, 7, []int{21}), "minor")
+
+	// --- Cheshvan/Kislev/Tevet ---
+	// Chanukah 25 Kislev + 7 (may extend into Tevet).
+	var chanukah []hebrew.Date
+	for i := 0; i < 8; i++ {
+		abs, _ := hebrew.ToAbsolute(d(y, 9, 25))
+		chanukah = append(chanukah, hebrew.FromAbsolute(abs+i))
+	}
+	add("Chanukah", "חנוכה", MinorFestival, chanukah, "chanukah")
+	// Asara B'Tevet 10 Tevet (not Shabbat).
+	add("Asara B'Tevet", "עשרה בטבת", Fast, []hebrew.Date{fastDate(y, 10, 10, false)}, "fast-minor")
+
+	// --- Shvat ---
+	add("Tu BiShvat", "ט״ו בשבט", MinorFestival, in(y, 11, []int{15}), "minor")
+
+	// --- Adar (leap: Adar II=13) ---
+	adar := 12
+	if hebrew.IsLeap(y) {
+		adar = 13
+	}
+	add("Ta'anit Esther", "תענית אסתר", Fast, []hebrew.Date{fastDate(y, adar, 13, true)}, "fast-minor")
+	add("Purim", "פורים", MinorFestival, in(y, adar, []int{14}), "minor")
+	add("Shushan Purim", "שושן פורים", MinorFestival, in(y, adar, []int{15}), "minor")
+
+	// --- Nisan ---
+	// Pesach: Israel 15-21 Nisan (YT 15, chol 16-20, YT 21);
+	// Diaspora adds 22 Nisan.
+	pesachDays := []int{15, 16, 17, 18, 19, 20, 21}
+	if diaspora {
+		pesachDays = append(pesachDays, 22)
+	}
+	for i, dd := range pesachDays {
+		kind := MinorFestival
+		name := "Chol Hamoed Pesach"
+		rule := "minor"
+		if i == 0 {
+			kind, name, rule = YomTov, "Pesach I", "yomtov"
+		} else if i == len(pesachDays)-1 {
+			kind, name, rule = YomTov, "Pesach VII", "yomtov"
+		}
+		add(name, "פסח", kind, []hebrew.Date{d(y, 1, dd)}, rule)
+	}
+
+	// --- Iyar ---
+	add("Pesach Sheni", "פסח שני", MinorFestival, in(y, 2, []int{14}), "minor")
+	add("Lag BaOmer", "ל״ג בעומר", MinorFestival, in(y, 2, []int{18}), "minor")
+
+	// --- Sivan ---
+	shavuotDays := []int{6}
+	if diaspora {
+		shavuotDays = append(shavuotDays, 7)
+	}
+	for i, dd := range shavuotDays {
+		name := "Shavuot"
+		if i > 0 {
+			name = "Shavuot II"
+		}
+		add(name, "שבועות", YomTov, []hebrew.Date{d(y, 3, dd)}, "yomtov")
+	}
+
+	// --- Tammuz/Av ---
+	// 17 Tammuz fast (not Shabbat).
+	add("17 Tammuz", "י״ז בתמוז", Fast, []hebrew.Date{fastDate(y, 4, 17, false)}, "fast-minor")
+	// Tisha B'Av: 9 Av; if 9 Av is Shabbat, observed 10 Av.
+	ta := d(y, 5, 9)
+	if isShabbatH(ta) {
+		abs, _ := hebrew.ToAbsolute(ta)
+		ta = hebrew.FromAbsolute(abs + 1)
+	}
+	add("Tisha B'Av", "תשעה באב", Fast, []hebrew.Date{ta}, "fast-major")
+
+	// --- Elul ---
+	// Selichot marker: Ashkenaz starts 25 Elul (informational).
+	add("Selichot", "סליחות", Modern, in(y, 6, []int{25}), "minor")
+
+	// --- Rosh Chodesh of next year (informational, belongs to next cycle
+	// but commonly listed): skip - CLI shows per-month.
+
+	return out
+}
+
+// RoshChodesh returns the 1st (and possibly 2nd) day of Hebrew month m of
+// year y as observance dates.
+func RoshChodeshDays(y, m int) []hebrew.Date {
+	// Rosh Chodesh: 1st of month, plus 2nd day if previous month had 29
+	// days (determined from the day before the 1st).
+	firstAbs, ok := hebrew.ToAbsolute(d(y, m, 1))
+	if !ok {
+		return nil
+	}
+	prevDate := hebrew.FromAbsolute(firstAbs - 1)
+	out := []hebrew.Date{d(y, m, 1)}
+	if prevDate.Day == 29 {
+		// previous month had 29 days -> Rosh Chodesh is 2 days
+		out = append(out, d(y, m, 2))
+	}
+	return out
+}
+
+// TimedEvent is a halachic time within an observance.
+type TimedEvent struct {
+	Name string
+	At   time.Time
+	Date hebrew.Date // Hebrew date the event belongs to
+}
+
+// Times computes halachic times for an observance at a place.
+// dateFn maps a Hebrew date to a *zmanim.Day for that civil date.
+func Times(o Observance, place solar.Place, opinion zmanim.Opinion,
+	dayFn func(h hebrew.Date) *zmanim.Day) []TimedEvent {
+
+	var ev []TimedEvent
+	add := func(name string, t time.Time, ok bool, hd hebrew.Date) {
+		if ok {
+			ev = append(ev, TimedEvent{name, t, hd})
+		}
+	}
+
+	switch o.TimeRule {
+	case "yomtov":
+		for _, hd := range o.Dates {
+			day := dayFn(hd)
+			// Candle lighting erev: previous day's shkiah - offset.
+			abs, _ := hebrew.ToAbsolute(hd)
+			eve := hebrew.FromAbsolute(abs - 1)
+			eveDay := dayFn(eve)
+			if _, ss, ok := eveDay.SunTimes(); ok {
+				off := 18
+				if place.Lat > 31 && place.Lat < 32.5 && place.Lon > 34 && place.Lon < 36 {
+					off = 40 // Jerusalem custom
+				}
+				add("candle-lighting", ss.Add(-time.Duration(off)*time.Minute), true, hd)
+			}
+			// End of Yom Tov = tzeit of the day.
+			if t, ok := day.Tzeit(opinion.TzeitDeg); ok {
+				add("tzeit (end of YT)", t, true, hd)
+			}
+		}
+	case "fast-minor":
+		for _, hd := range o.Dates {
+			day := dayFn(hd)
+			if t, ok := day.Alos(16.1); ok {
+				ev = append(ev, TimedEvent{"start (alos 16.1)", t, hd})
+			}
+			if t, ok := day.Tzeit(7.083); ok {
+				ev = append(ev, TimedEvent{"end (tzeit 7.083)", t, hd})
+			}
+		}
+	case "fast-major":
+		for _, hd := range o.Dates {
+			day := dayFn(hd)
+			// Fast begins previous evening at shkiah.
+			abs, _ := hebrew.ToAbsolute(hd)
+			eve := hebrew.FromAbsolute(abs - 1)
+			eveDay := dayFn(eve)
+			if _, ss, ok := eveDay.SunTimes(); ok {
+				ev = append(ev, TimedEvent{"start (shkiah eve)", ss, hd})
+			}
+			if t, ok := day.Tzeit(opinion.TzeitDeg); ok {
+				ev = append(ev, TimedEvent{"end (tzeit)", t, hd})
+			}
+		}
+	case "chanukah":
+		for i, hd := range o.Dates {
+			day := dayFn(hd)
+			if _, ss, ok := day.SunTimes(); ok {
+				ev = append(ev, TimedEvent{"candle-lighting night " + itoa(i+1), ss.Add(-18 * time.Minute), hd})
+			}
+		}
+	}
+	return ev
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var b [8]byte
+	i := len(b)
+	for n > 0 {
+		i--
+		b[i] = byte('0' + n%10)
+		n /= 10
+	}
+	return string(b[i:])
+}

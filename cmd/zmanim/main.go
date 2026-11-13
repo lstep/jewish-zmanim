@@ -7,11 +7,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"time"
 	_ "time/tzdata"
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
+	"github.com/lstep/jewish-zmanim/internal/holiday"
 	"github.com/lstep/jewish-zmanim/internal/solar"
 	"github.com/lstep/jewish-zmanim/internal/zmanim"
 )
@@ -90,6 +92,8 @@ func main() {
 		err = cmdDate(os.Args[2:])
 	case "molad":
 		err = cmdMolad(os.Args[2:])
+	case "holidays":
+		err = cmdHolidays(os.Args[2:])
 	case "zmanim":
 		err = cmdZmanim(os.Args[2:])
 	case "methods":
@@ -120,6 +124,7 @@ Commands:
   convert    Convert between Gregorian and Hebrew dates
   date       Show Hebrew date (+ weekday) for a Gregorian date
   molad      Show molad (conjunction) times for a Hebrew year
+  holidays   List festivals/fasts for a Hebrew year (--times for halachic times)
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
@@ -263,6 +268,110 @@ func cmdMolad(args []string) error {
 	fmt.Printf("Moladot for Hebrew year %d (Rosh Hashanah abs day %d):\n", y, rh)
 	for _, r := range rows {
 		fmt.Printf("  %-10s abs day %6d  %s\n", r.Month, r.AbsDay, r.Time)
+	}
+	return nil
+}
+
+func cmdHolidays(args []string) error {
+	fs := flag.NewFlagSet("holidays", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	diaspora := fs.Bool("diaspora", false, "diaspora (2-day Yom Tov) rules")
+	times := fs.Bool("times", false, "compute halachic times (needs --lat --lon --tz)")
+	opinion := fs.String("opinion", "gra", "opinion for times")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim holidays <hebrew-year|YYYY-MM-DD> [--diaspora] [--times] [--json]")
+	}
+	fa, pa := splitArgs(args, map[string]bool{"diaspora": true, "times": true, "json": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	if len(pa) != 1 {
+		return fmt.Errorf("holidays needs a Hebrew year or Gregorian date")
+	}
+	// Determine Hebrew year.
+	var hy int
+	if t, err := time.Parse("2006-01-02", pa[0]); err == nil {
+		hy = hebrew.GregorianToHebrew(hebrew.GregorianDate{t.Year(), int(t.Month()), t.Day()}).Year
+	} else {
+		fmt.Sscanf(pa[0], "%d", &hy)
+	}
+	if hy < 1 {
+		return fmt.Errorf("bad year/date %q", pa[0])
+	}
+	obs := holiday.Days(hy, *diaspora)
+	// Sort by first date.
+	sort.Slice(obs, func(i, j int) bool {
+		ai, _ := hebrew.ToAbsolute(obs[i].Dates[0])
+		aj, _ := hebrew.ToAbsolute(obs[j].Dates[0])
+		return ai < aj
+	})
+
+	// Optional halachic times.
+	var p solar.Place
+	var op zmanim.Opinion
+	var dayFn func(h hebrew.Date) *zmanim.Day
+	if *times {
+		var err error
+		p, err = cf.place()
+		if err != nil {
+			return err
+		}
+		op, _ = zmanim.OpinionByID(*opinion)
+		dayFn = func(h hebrew.Date) *zmanim.Day {
+			g, ok := hebrew.HebrewToGregorian(h)
+			if !ok {
+				return &zmanim.Day{}
+			}
+			ct := time.Date(g.Year, time.Month(g.Month), g.Day, 12, 0, 0, 0, p.Loc)
+			return zmanim.NewEngine(p, ct, op).Compute()
+		}
+	}
+
+	type row struct {
+		Date   string   `json:"date"`
+		Name   string   `json:"name"`
+		Hebrew string   `json:"hebrew"`
+		Kind   string   `json:"kind"`
+		Times  []string `json:"times,omitempty"`
+	}
+	kindName := map[holiday.Kind]string{
+		holiday.YomTov: "yom-tov", holiday.Fast: "fast",
+		holiday.MinorFestival: "minor", holiday.RoshChodesh: "rosh-chodesh",
+		holiday.SpecialShabbat: "special-shabbat", holiday.Modern: "modern",
+	}
+	rows := []row{}
+	for _, o := range obs {
+		if *times && dayFn != nil {
+			// Group timed events by Hebrew date.
+			byDate := map[string][]string{}
+			var order []string
+			for _, ev := range holiday.Times(o, p, op, dayFn) {
+				k := ev.Date.String()
+				if _, seen := byDate[k]; !seen {
+					order = append(order, k)
+				}
+				byDate[k] = append(byDate[k], ev.Name+"="+ev.At.Format("15:04"))
+			}
+			for _, k := range order {
+				rows = append(rows, row{Date: k, Name: o.Name, Hebrew: o.Hebrew,
+					Kind: kindName[o.Kind], Times: byDate[k]})
+			}
+			continue
+		}
+		for _, hd := range o.Dates {
+			rows = append(rows, row{Date: hd.String(), Name: o.Name, Hebrew: o.Hebrew, Kind: kindName[o.Kind]})
+		}
+	}
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(rows)
+	}
+	for _, r := range rows {
+		line := fmt.Sprintf("%-14s %-28s %-14s %s", r.Date, r.Name, r.Kind, "")
+		if len(r.Times) > 0 {
+			line += " | " + strings.Join(r.Times, ", ")
+		}
+		fmt.Println(line)
 	}
 	return nil
 }
