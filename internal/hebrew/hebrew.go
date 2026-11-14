@@ -198,6 +198,13 @@ func monthLengths(y int) [14]int {
 	return l
 }
 
+// CheshvanKislev returns the lengths (days) of Cheshvan and Kislev
+// for year y, accounting for the year type (deficient/regular/complete).
+func CheshvanKislev(y int) (cheshvan, kislev int) {
+	l := monthLengths(y)
+	return l[1], l[2]
+}
+
 // daysBeforeMonth returns days from 1 Tishri of year y to the 1st of
 // month m (Nisan-numbered), i.e. sum of lengths of preceding months.
 func daysBeforeMonth(y, m int) int {
