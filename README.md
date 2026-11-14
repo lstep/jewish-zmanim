@@ -1,22 +1,79 @@
 # jewish-zmanim
 
-Dependency-free Go implementation of the Hebrew calendar and Jewish
+A dependency-free Go implementation of the Hebrew calendar and Jewish
 time-keeping (zmanim). Stdlib only — no external runtime libraries.
 
-Calculates: Hebrew/Gregorian/JDN/Julian date conversion, molad and
-Rosh Chodesh (all four dechiyot), sunrise/sunset and ~80 zmanim methods
-across major customs (GRA, Magen Avraham, Ahavat Shalom, Ateret Torah),
-holidays and fasts (Israel vs Diaspora, candle lighting, havdalah),
-Parashat HaShavua (double portions, special Shabbatot), Daf Yomi
-(2,711-page cycle), Omer count, and Shmita/Yovel indicators.
+Calculates Hebrew/Gregorian/JDN/Julian date conversion, molad and Rosh
+Chodesh (all four dechiyot), sunrise/sunset and ~80 zmanim methods across
+major customs (GRA, Magen Avraham, Ahavat Shalom, Ateret Torah), holidays
+and fasts (Israel vs Diaspora schedules, candle lighting, havdalah),
+Parashat HaShavua with special Shabbatot, Daf Yomi, Omer, Shmita/Yovel,
+yahrzeit, Birkat HaChama, and **21 daily-learning cycles**.
 
 Ships as a universal Agent Skill (`skills/zmanim/`) plus a static CLI
-binary for macOS, Linux, and Windows.
+binary for macOS, Linux, and Windows (amd64/arm64).
+
+## Features
+
+### Calendar
+
+- Hebrew ↔ Gregorian ↔ Julian ↔ JDN conversion, molad, Rosh Chodesh with
+  all four dechiyot (the molad-based postponement rules)
+- Month/year lengths, leap years (19-year Metonic cycle), Rosh Hashana
+  postponements — verified against known dates
+
+### Zmanim
+
+- Sunrise, sunset, dawn/dusk degrees (16.1°, 19.5°, 19.8°, 10.2°, 11.5°,
+  7.083°, 8.5°, 3.8°, …), halachic hours, chatzot, plag, sof zman shema,
+  candle lighting (18/30/40 min), havdalah, fast boundaries
+- Opinion presets: `gra`, `mga`, `mga-72`, `ahavat-shalom`, `ateret-torah`
+- Solar engine handles arbitrary latitudes, elevations, time zones, and
+  polar day/night (returns absent events rather than guessing)
+- `zmanim methods` / `zmanim explain <id>` — every calculation method is
+  documented in the registry; `docs/zmanim.md` is generated from it
+
+### Observances
+
+- Holidays and fasts with Israel vs Diaspora schedules, candle-lighting
+  and havdalah times, fast-day boundaries, postponed fasts
+- Parashat HaShavua: full weekly schedule, double portions, special
+  Shabbatot (Shekalim, Zachor, Parah, HaChodesh, HaGadol, Shuva, Chazon,
+  Nachamu)
+- Daf Yomi (2,711-page cycle, epoch 2020-01-05), Daf-a-Week
+- Omer count, Shmita/Yovel candidates, yahrzeit (incl. friendly Hebrew
+  date input), Birkat HaChama (28-year cycle, next 23 Nisan 5797 =
+  2037-04-08)
+
+### Daily learning (`zmanim learning`)
+
+21 cycles, all verified against TorahCalc `/api/dailylearning`:
+
+| Cycle | Notes |
+|---|---|
+| Mishna Yomi | 2 mishnayot/day, epoch 1947 |
+| Perek Yomi | 1 perek/day, epoch 2002 |
+| Nach Yomi | Nevi'im + Ketuvim, epoch 2007 |
+| Daily Psalms | 30-day Tehillim cycle |
+| Daf Yomi / Daf-a-Week | Bavli daily / weekly |
+| Daily Rambam | 1-chapter and 3-chapter schedules |
+| Sefer HaMitzvot | daily mitzvah list |
+| 929 Tanakh | 5 chapters/week |
+| Kitzur Shulchan Aruch | monthly tables, leap options |
+| Tanya Yomi | annual cycle from 19 Kislev |
+| Pirkei Avot | Shabbatot Pesach→RH, `--israel` schedule |
+| Dirshu Amud Yomi | one amud/day through Bavli |
+| Yerushalmi Yomi ×2 | Vilna and Schottenstein editions |
+| Shemirat HaLashon | common/leap Hebrew-date tables |
+| Chofetz Chaim | 3-year mini-cycle |
+| Arukh HaShulchan Yomi | 1,719-day cycle |
+| Dirshu Daf HaYomi B'Halacha | through 2027-08-31 |
+| Tanakh Yomi | annual Masoretic sedarim, Israel skips |
 
 ## Install
 
 ```sh
-# from source (needs Go)
+# from source (needs Go 1.23+)
 go install github.com/lstep/jewish-zmanim/cmd/zmanim@latest
 
 # prebuilt binary (macOS/Linux)
@@ -29,52 +86,56 @@ irm https://raw.githubusercontent.com/lstep/jewish-zmanim/main/skills/zmanim/ins
 npx skills add lstep/jewish-zmanim@zmanim        # add -g for global
 ```
 
-The IANA timezone database is embedded, so `--tz America/New_York` works
-everywhere including Windows.
+The IANA timezone database is embedded (`time/tzdata`), so
+`--tz America/New_York` works everywhere including Windows.
 
 ## Usage
 
 ```sh
-zmanim date 2024-04-23                                   # -> 15 Nisan 5784
-zmanim convert 15 Nisan 5784                             # -> 2024-04-23
+zmanim date 2024-04-23                              # -> 15 Nisan 5784
+zmanim convert 15 Nisan 5784                        # -> 2024-04-23
 zmanim zmanim 2024-04-23 --lat 40.7128 --lon -74.006 --tz America/New_York
-zmanim zmanim 2024-04-23 --opinion mga-72                # gra|mga|mga-72|ahavat-shalom|ateret-torah
-zmanim holidays 5784 --israel --times                   # festivals/fasts + candle/havdalah
-zmanim parsha --year 5784 --israel                      # full weekly schedule
-zmanim daf 2024-04-23                                   # Daf Yomi
-zmanim learning 2024-04-23                              # Mishna/Perek/Nach Yomi, Psalms, Daf-a-Week
-zmanim hachama --year 5797                              # Birkat HaChama (next 2037-04-08)
-zmanim omer 2024-04-23                                  # Omer + Shmita/Yovel
-zmanim methods                                          # all method IDs
-zmanim explain tzeit-7.083                              # method documentation
-zmanim docs                                             # regenerate docs/
+zmanim zmanim 2024-04-23 --opinion mga-72           # gra|mga|mga-72|ahavat-shalom|ateret-torah
+zmanim holidays 5784 --israel --times               # festivals/fasts + candle/havdalah
+zmanim parsha --year 5784 --israel                  # full weekly schedule
+zmanim daf 2024-04-23                               # Daf Yomi
+zmanim learning 2024-04-23                          # all daily-learning cycles
+zmanim learning 2024-04-23 --cycle yerushalmi-vilna
+zmanim learning 2024-04-23 --israel --json
+zmanim hachama --year 5797                          # Birkat HaChama (next 2037-04-08)
+zmanim omer 2024-04-23                              # Omer + Shmita/Yovel
+zmanim yahrzeit 15 Nisan 5784                       # observance rules for a yahrzeit
+zmanim methods                                      # all zmanim method IDs
+zmanim explain tzeit-7.083                          # method documentation
+zmanim docs                                         # regenerate docs/
 ```
 
 All commands accept `--json`. Flags may appear before or after dates.
-Default location is Jerusalem.
+Default location is Jerusalem (`--lat/--lon/--elev/--tz` to override).
 
 ## Documentation
 
 - `docs/zmanim.md` — every calculation method, generated from the registry
 - `docs/calendar.md` — calendar math, molad, dechiyot
-- `docs/customs.md` — full opinion taxonomy
-- `docs/observances.md` — parsha/daf/omer/holiday rules
+- `docs/customs.md` — full opinion taxonomy (GRA/MGA/Ahavat Shalom/Ateret Torah)
+- `docs/observances.md` — holiday, parsha, daf, learning-cycle rules
 - `docs/cli.md`, `docs/oracles.md` — CLI reference and validation sources
 - `RESEARCH.md` — the underlying research spec
 - `skills/zmanim/SKILL.md` — agent-facing usage guide
 
-## Development
+## Validation
+
+Golden fixtures in `testdata/` are recorded from public APIs (Hebcal,
+TorahCalc, Shas.org, sunrise-sunset.org, Am Hazak, OU, zmanapi) and
+compared offline; live tests re-fetch them weekly in CI.
 
 ```sh
-go build ./...              # build
 go test ./...               # offline unit + golden-oracle tests
-go test -tags=live ./...    # live oracle tests (Hebcal, Shas.org)
+go test -tags=live ./...    # live oracle tests (needs network)
 go vet ./... && gofmt -l .
 ```
 
-Golden fixtures in `testdata/` are recorded from public APIs; live tests
-re-fetch them weekly in CI. See `docs/oracles.md` for sources and
-tolerances.
+See `docs/oracles.md` for sources, endpoints, and tolerances.
 
 ## Releases
 
