@@ -308,6 +308,10 @@ Kitzur Shulchan Aruch, Sefer Hamitzvos, Pirkei Avot (6 Shabbatot between
 Pesach–Shavuot). Implement where tables are cleanly obtainable; document
 the rest as future work.
 
+Status: all implemented — 21 cycle IDs in `internal/learning` (see
+`docs/observances.md`); Tanakh Yomi and Dirshu Daf HaYomi B'Halacha added
+beyond the original oracle list.
+
 ### 4.4 Birkat Hachama
 
 Next date when the sun returns to the same position (~28-year Metonic-like

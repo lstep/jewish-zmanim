@@ -1,6 +1,6 @@
 ---
 name: zmanim
-description: Calculate Jewish calendar dates, halachic times (zmanim), and observances — Hebrew/Gregorian date conversion, molad, holidays and fasts (Israel vs Diaspora), Parashat HaShavua, Daf Yomi, Omer, and more. Use whenever the user asks about Jewish dates, prayer times, candle lighting, Shabbat/Yom Tov times, the weekly Torah portion, or Daf Yomi.
+description: Calculate Jewish calendar dates, halachic times (zmanim), and observances — Hebrew/Gregorian date conversion, molad, holidays and fasts (Israel vs Diaspora), Parashat HaShavua, Daf Yomi, Omer, Birkat HaChama, yahrzeit, and 21 daily-learning cycles (Mishna/Perek/Nach Yomi, Rambam, Tanya, Tanakh Yomi, and more). Use whenever the user asks about Jewish dates, prayer times, candle lighting, Shabbat/Yom Tov times, the weekly Torah portion, Daf Yomi, or any daily Torah-study schedule.
 metadata:
   version: "0.1.0"
   min-zmanim-version: "0.1.0"
@@ -55,12 +55,21 @@ zmanim zmanim 2024-04-23 --opinion mga-72        # GRA | mga-72 | mga | ahavat-s
 zmanim holidays 5784 --israel         # festivals/fasts; add --times for candle/havdalah
 zmanim parsha 2024-04-23 --israel     # weekly portion; --year 5784 prints schedule; --hebrew
 zmanim daf 2024-04-23                 # Daf Yomi (cycle, tractate, daf)
-zmanim learning 2024-04-23           # all daily cycles; --cycle mishna-yomi etc.
+zmanim learning 2024-04-23           # all 21 daily cycles; --cycle <id> to filter one
+zmanim learning 2024-04-23 --israel  # Israel schedule (Pirkei Avot)
+                                   # note: Tanakh Yomi always uses the Israel schedule
 zmanim hachama --year 5797            # Birkat HaChama (23 Nisan 5797 = 2037-04-08)
 zmanim omer 2024-04-23                # Omer count + Shmita/Yovel flag
+zmanim yahrzeit 15 Nisan 5784         # yahrzeit dates (--years N for a range)
 zmanim methods                       # list every zmanim method id
 zmanim explain tzeit-7.083            # full documentation for one method
 ```
+
+Daily-learning cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms,
+daf-yomi, daf-weekly, rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur,
+tanya, pirkei-avot, dirshu-amud, yerushalmi-vilna, yerushalmi-schottenstein,
+shemirat-lashon, chofetz-chaim, arukh-shulchan, dirshu-halacha, tanakh-yomi.
+Note: dirshu-halacha is a finite transcribed table ending 2027-08-31.
 
 For any date/location question, run the CLI rather than computing by hand —
 the binary already encodes the calendar arithmetic, four rosh-chodesh
@@ -90,6 +99,7 @@ At runtime, `zmanim explain <method-id>` prints the same information.
 ## 5. When to use vs. not use
 
 Use for: any Jewish date/time calculation, conversion, holiday/fast lookup,
-weekly portion, Daf Yomi, Omer, molad.
+weekly portion, Daf Yomi, daily-learning schedules, Omer, molad, yahrzeit,
+Birkat HaChama.
 Do not rely on it as a halachic authority — it implements published customs
 and is a calculation aid; consult a rabbi for practical rulings.
