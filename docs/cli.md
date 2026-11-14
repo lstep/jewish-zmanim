@@ -15,6 +15,8 @@
 | daf | Daf Yomi for a date |
 | omer | Omer count + Shmita/Yovel flags |
 | yahrzeit | Yahrzeit dates for a Hebrew date |
+| learning | Daily-learning cycles for a date (--cycle to filter) |
+| hachama | Birkat HaChama for a Hebrew year (--next default) |
 | methods | List all zmanim method IDs |
 | explain <id> | Full documentation for one method |
 | docs | Regenerate docs/ from the registry |

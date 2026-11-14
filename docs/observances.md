@@ -49,8 +49,36 @@ years (and Adar II in common years); a day that does not exist (30 Cheshvan/
 Kislev in a short year) is observed on the last day of that month; never
 postponed for Shabbat/Yom Tov.
 
-## Birkat HaChama (planned)
+## Birkat HaChama
 
-~every 28 years when the sun returns to its creation position (spring,
-Nissan-Adar window). Requires solar-elongation computation; not yet
-implemented. Oracle: torahcalc /api/hachama.
+Once every 28 years when the vernal equinox returns to the same point in the
+weekly cycle (Tuesday sunset, per Shmuel's 365.25-day year). Ported from
+@hebcal/core getBirkatHaChama: scan a 41-day window from 1 Nisan (20 Adar II
+in leap years) for the absolute day with abs % 10227 == 171 (the hebcal
+Rata-Die constants 1373429/10227/172 reduce to this in our absolute-day
+scale). Verified: 14 Nisan 5769 = Apr 8 2009, 23 Nisan 5797 = Apr 8 2037,
+27 Adar II 5461; rare Adar II cases (5461, 5993) and future Iyyar drift
+(7141) handled by the same rule. Commands: zmanim hachama --year N,
+zmanim hachama (next occurrence).
+
+## Daily Learning Cycles
+
+Arithmetic cycles on absolute days, ported from hebcal/hebcal-learning and
+verified against TorahCalc /api/dailylearning:
+
+- Mishna Yomi: 2 mishnayot/day, 4,192 total, epoch 1947-05-20 (1 Sivan 5707),
+  2,096-day cycle. Data: 63 tractates x chapter mishnah-counts.
+- Perek Yomi: 1 chapter/day, 525 chapters, epoch 2002-02-09 (27 Sh'vat 5762).
+- Nach Yomi: 1 chapter/day through Nevi'im+Ketuvim (742 chapters, Torah
+  excluded), epoch 2007-11-01 (20 Cheshvan 5768).
+- Daily Psalms: 30-day Tehillim cycle indexed by Hebrew day-of-month;
+  Psalm 119 spans two days as verse ranges; 29th of a 29-day month reads
+  Psalms 140-150.
+- Daf-a-Week: each daf slot studied one week; epoch 2005-03-06 (25 Adar I
+  5765), 18,977-day cycle (2,711 weeks), weeks run Sunday-Saturday.
+
+Daf Yomi displayed daf numbers for Kinnim/Tamid/Middot include the
+DAF_OFFSETS adjustments (+21/+24/+32) matching hebcal's printed-folio
+numbering.
+
+Command: zmanim learning [YYYY-MM-DD] [--cycle ID] [--json].

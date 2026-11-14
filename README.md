@@ -42,6 +42,8 @@ zmanim zmanim 2024-04-23 --opinion mga-72                # gra|mga|mga-72|ahavat
 zmanim holidays 5784 --israel --times                   # festivals/fasts + candle/havdalah
 zmanim parsha --year 5784 --israel                      # full weekly schedule
 zmanim daf 2024-04-23                                   # Daf Yomi
+zmanim learning 2024-04-23                              # Mishna/Perek/Nach Yomi, Psalms, Daf-a-Week
+zmanim hachama --year 5797                              # Birkat HaChama (next 2037-04-08)
 zmanim omer 2024-04-23                                  # Omer + Shmita/Yovel
 zmanim methods                                          # all method IDs
 zmanim explain tzeit-7.083                              # method documentation

@@ -54,6 +54,11 @@ func dafIndex(absDay int) int {
 	return d
 }
 
+// dafDafOffsets adjusts the displayed daf number for Kinnim, Tamid and
+// Middot, whose printed foliation differs from the Sefaria page count
+// (ported from hebcal-learning DAF_OFFSETS).
+var dafDafOffsets = map[int]int{36: 21, 37: 24, 38: 32}
+
 // cumulative page offsets: entry i covers cycle days [start[i], start[i]+len_i)
 // where len_i = Blat-1.
 var dafStarts []int
@@ -96,7 +101,7 @@ func dafForAbs(absDay int) DafYomi {
 		i = len(dafTractates) - 1
 	}
 	t := dafTractates[i]
-	daf := idx - dafStarts[i] + 2
+	daf := idx - dafStarts[i] + 2 + dafDafOffsets[i]
 	// cycle number: days since epoch / 2711, cycle 14 began at epoch.
 	cycle := 14
 	if absDay < dafEpochAbs {
@@ -105,6 +110,47 @@ func dafForAbs(absDay int) DafYomi {
 		cycle = 14 + (absDay-dafEpochAbs)/dafCycleLen
 	}
 	return DafYomi{Tractate: t.Name, Hebrew: t.Hebrew, Daf: daf, Index: idx, Cycle: cycle}
+}
+
+// dafWeeklyEpochAbs is the absolute day Daf-a-Week cycle began:
+// Sunday, March 6, 2005 (25 Adar I 5765).
+var dafWeeklyEpochAbs = func() int {
+	return hebrew.AbsoluteFromJDN(hebrew.GregorianToJDN(2005, 3, 6))
+}()
+
+// dafWeeklyCycleDays is one full Daf-a-Week cycle: each of the 2,711 daf
+// slots is studied for a whole week (~52 years per cycle).
+const dafWeeklyCycleDays = dafCycleLen * 7
+
+// DafWeekly returns the Daf-a-Week tractate/daf for a Gregorian date.
+// The same daf is studied all week; the result is constant within a week.
+type DafWeekly struct {
+	Tractate string
+	Hebrew   string
+	Daf      int
+	Week     int // 0-based week in cycle
+}
+
+// DafWeeklyFor returns the Daf-a-Week reading on a civil Gregorian date.
+func DafWeeklyFor(t time.Time) DafWeekly {
+	absDay := hebrew.AbsoluteFromJDN(hebrew.GregorianToJDN(t.Year(), int(t.Month()), t.Day()))
+	d := (absDay - dafWeeklyEpochAbs) % dafWeeklyCycleDays
+	if d < 0 {
+		d += dafWeeklyCycleDays
+	}
+	weekNum := d / 7
+	// Walk tractates accumulating (Blat-1) weeks each, like dafForAbs.
+	weeksSoFar := 0
+	for i, tr := range dafTractates {
+		weeksSoFar += tr.Blat - 1
+		if weekNum < weeksSoFar {
+			daf := tr.Blat + 1 - (weeksSoFar - weekNum) + dafDafOffsets[i]
+			return DafWeekly{Tractate: tr.Name, Hebrew: tr.Hebrew, Daf: daf, Week: weekNum}
+		}
+	}
+	// unreachable: table sums to the cycle length
+	last := dafTractates[len(dafTractates)-1]
+	return DafWeekly{Tractate: last.Name, Hebrew: last.Hebrew, Daf: last.Blat, Week: weekNum}
 }
 
 // OmerCount returns the Omer count (1..49) for a Hebrew date, or 0 if not
