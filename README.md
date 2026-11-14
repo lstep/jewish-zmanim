@@ -94,6 +94,9 @@ The IANA timezone database is embedded (`time/tzdata`), so
 ```sh
 zmanim date 2024-04-23                              # -> 15 Nisan 5784
 zmanim convert 15 Nisan 5784                        # -> 2024-04-23
+zmanim zmanim 2024-04-23 --city "New York"           # built-in city lookup (~15.9k cities)
+zmanim zmanim 2024-04-23 --city "Paris, FR"          # or qualify ambiguous names
+zmanim cities lakewood                                # search the city database
 zmanim zmanim 2024-04-23 --lat 40.7128 --lon -74.006 --tz America/New_York
 zmanim zmanim 2024-04-23 --opinion mga-72           # gra|mga|mga-72|ahavat-shalom|ateret-torah
 zmanim holidays 5784 --israel --times               # festivals/fasts + candle/havdalah
@@ -111,7 +114,11 @@ zmanim docs                                         # regenerate docs/
 ```
 
 All commands accept `--json`. Flags may appear before or after dates.
-Default location is Jerusalem (`--lat/--lon/--elev/--tz` to override).
+Default location is Jerusalem. `--city` resolves ~15,900 embedded cities
+(world capitals, major cities, and Jewish-community hubs, from GeoNames
+CC-BY) to lat/lon/IANA timezone — e.g. `--city Paris`, `--city "New York"`,
+`--city "Lakewood, NJ"`; explicit `--lat/--lon/--tz` still override it.
+Use `zmanim cities <query>` to search the database.
 
 ## Documentation
 

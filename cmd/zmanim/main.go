@@ -12,6 +12,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"github.com/lstep/jewish-zmanim/internal/geo"
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
 	"github.com/lstep/jewish-zmanim/internal/holiday"
 	"github.com/lstep/jewish-zmanim/internal/learning"
@@ -24,26 +25,67 @@ var version = "dev"
 
 type commonFlags struct {
 	lat, lon, elev float64
-	tz             string
+	tz, city       string
 	jsonOut        bool
+	fs             *flag.FlagSet
 }
 
 func parseCommon(fs *flag.FlagSet) *commonFlags {
-	c := &commonFlags{}
+	c := &commonFlags{fs: fs}
 	fs.Float64Var(&c.lat, "lat", 31.778, "latitude")
 	fs.Float64Var(&c.lon, "lon", 35.235, "longitude (east positive)")
 	fs.Float64Var(&c.elev, "elev", 0, "elevation meters")
 	fs.StringVar(&c.tz, "tz", "Asia/Jerusalem", "IANA timezone")
+	fs.StringVar(&c.city, "city", "", "city name, e.g. 'Paris' or 'New York, US' (overrides lat/lon/tz unless they are also given)")
 	fs.BoolVar(&c.jsonOut, "json", false, "JSON output")
 	return c
 }
 
-func (c *commonFlags) place() (solar.Place, error) {
-	loc, err := time.LoadLocation(c.tz)
-	if err != nil {
-		return solar.Place{}, fmt.Errorf("timezone %q: %w", c.tz, err)
+// explicitlySet reports whether flag name was provided on the command line.
+func (c *commonFlags) explicitlySet(name string) bool {
+	set := false
+	c.fs.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			set = true
+		}
+	})
+	return set
+}
+
+// place resolves --city/--lat/--lon/--tz into a solar.Place. It also
+// returns a human-readable city description ("" when --city is unset).
+func (c *commonFlags) place() (solar.Place, string, error) {
+	lat, lon, tz := c.lat, c.lon, c.tz
+	desc := ""
+	if c.city != "" {
+		city, notice, err := geo.Lookup(c.city)
+		if err != nil {
+			return solar.Place{}, "", err
+		}
+		if notice != "" {
+			fmt.Fprintln(os.Stderr, "note:", notice)
+		}
+		lat, lon, tz = city.Lat, city.Lon, city.TZ
+		desc = city.Name
+		if city.CC != "" {
+			desc += ", " + city.CC
+		}
+		// Explicit --lat/--lon/--tz still win over the city defaults.
+		if c.explicitlySet("lat") {
+			lat = c.lat
+		}
+		if c.explicitlySet("lon") {
+			lon = c.lon
+		}
+		if c.explicitlySet("tz") {
+			tz = c.tz
+		}
 	}
-	return solar.Place{Lat: c.lat, Lon: c.lon, Elev: c.elev, Loc: loc}, nil
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		return solar.Place{}, "", fmt.Errorf("timezone %q: %w", tz, err)
+	}
+	return solar.Place{Lat: lat, Lon: lon, Elev: c.elev, Loc: loc}, desc, nil
 }
 
 // splitArgs separates flag args from positional args so flags may appear
@@ -139,6 +181,8 @@ func main() {
 		err = cmdLearning(os.Args[2:])
 	case "hachama":
 		err = cmdHachama(os.Args[2:])
+	case "cities":
+		err = cmdCities(os.Args[2:])
 	case "zmanim":
 		err = cmdZmanim(os.Args[2:])
 	case "methods":
@@ -178,13 +222,14 @@ Commands:
   yahrzeit   Yahrzeit dates for a Hebrew date
   learning   Daily-learning cycles (Mishna/Perek/Nach Yomi, Psalms, Daf-a-Week)
   hachama    Birkat HaChama date for a Hebrew year (--next for upcoming)
+  cities     Search the built-in city database (name, country, coords, tz)
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
   docs       Regenerate docs/ from the method registry
   version    Print version
 
-Common flags: --lat --lon --elev --tz --json
+Common flags: --lat --lon --elev --tz --city --json
 `)
 }
 
@@ -269,7 +314,7 @@ func cmdDate(args []string) error {
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
-	p, err := cf.place()
+	p, _, err := cf.place()
 	if err != nil {
 		return err
 	}
@@ -380,7 +425,7 @@ func cmdHolidays(args []string) error {
 	var dayFn func(h hebrew.Date) *zmanim.Day
 	if *times {
 		var err error
-		p, err = cf.place()
+		p, _, err = cf.place()
 		if err != nil {
 			return err
 		}
@@ -711,6 +756,36 @@ func cmdHachama(args []string) error {
 	return nil
 }
 
+func cmdCities(args []string) error {
+	fs := flag.NewFlagSet("cities", flag.ContinueOnError)
+	limit := fs.Int("limit", 20, "max results")
+	jsonOut := fs.Bool("json", false, "JSON output")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim cities [name-or-country substring] [--limit N] [--json]")
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	q := strings.Join(fs.Args(), " ")
+	if q == "" {
+		fmt.Fprintln(os.Stderr, "usage: zmanim cities <name-or-country substring> [--limit N] [--json]")
+		return fmt.Errorf("missing search text")
+	}
+	res := geo.Search(q, *limit)
+	if *jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(res)
+	}
+	if len(res) == 0 {
+		fmt.Printf("no cities matching %q\n", q)
+		return nil
+	}
+	for _, c := range res {
+		fmt.Printf("%-28s %-2s %-4s %-20s %9.4f %10.4f  %-20s pop %d\n",
+			c.Name, c.CC, c.Region, c.Country, c.Lat, c.Lon, c.TZ, c.Pop)
+	}
+	return nil
+}
+
 func cmdZmanim(args []string) error {
 	fs := flag.NewFlagSet("zmanim", flag.ContinueOnError)
 	cf := parseCommon(fs)
@@ -727,7 +802,7 @@ func cmdZmanim(args []string) error {
 	if !ok {
 		return fmt.Errorf("unknown opinion %q (see zmanim methods)", *opinion)
 	}
-	p, err := cf.place()
+	p, cityDesc, err := cf.place()
 	if err != nil {
 		return err
 	}
@@ -753,6 +828,9 @@ func cmdZmanim(args []string) error {
 		"date": t.Format("2006-01-02"), "tz": p.Loc.String(),
 		"lat": p.Lat, "lon": p.Lon, "opinion": op.ID,
 		"zmanim": map[string]string{},
+	}
+	if cityDesc != "" {
+		out["city"] = cityDesc
 	}
 	zm := out["zmanim"].(map[string]string)
 	fmt.Fprintf(os.Stderr, "# opinion %s (%s)\n", op.ID, op.Name)

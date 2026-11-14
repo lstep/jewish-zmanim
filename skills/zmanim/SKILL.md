@@ -42,8 +42,11 @@ like `America/New_York` work everywhere including Windows.
 ## 2. Core usage
 
 All commands accept `--json` for machine-readable output. Flags may appear
-before or after positional arguments. Use `--tz` (IANA name) or
-`--lat`/`--lon` for location. Jerusalem (31.7683, 35.2137) is the default.
+before or after positional arguments. Location: `--city "Name"` (built-in
+database of ~15,900 cities incl. capitals and Jewish hubs; qualify ambiguous
+names like `"Paris, FR"` or `"Lakewood, NJ"`), or `--lat`/`--lon`/`--tz`.
+Explicit `--lat/--lon/--tz` override `--city`. Jerusalem is the default.
+Search cities with `zmanim cities <query>`.
 
 ```sh
 zmanim --help
