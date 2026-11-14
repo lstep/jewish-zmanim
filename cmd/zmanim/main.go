@@ -620,10 +620,11 @@ func cmdLearning(args []string) error {
 	fs.SetOutput(os.Stderr)
 	cf := parseCommon(fs)
 	cycle := fs.String("cycle", "", "limit to one cycle: "+strings.Join(learning.CycleIDs(), ", "))
+	israel := fs.Bool("israel", false, "Israel schedule (Pirkei Avot)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: zmanim learning [YYYY-MM-DD] [--cycle ID] [--json]")
+		fmt.Fprintln(os.Stderr, "usage: zmanim learning [YYYY-MM-DD] [--cycle ID] [--israel] [--json]")
 	}
-	bools := map[string]bool{"json": true}
+	bools := map[string]bool{"json": true, "israel": true}
 	fa, pa := splitArgs(args, bools)
 	if err := fs.Parse(fa); err != nil {
 		return err
@@ -638,7 +639,7 @@ func cmdLearning(args []string) error {
 			return err
 		}
 	}
-	readings := learning.ForDate(t)
+	readings := learning.ForDateIL(t, *israel)
 	dyf := observance.DafYomiFor(t)
 	readings = append(readings, learning.Reading{
 		Cycle: "daf-yomi", Name: "Daf Yomi",

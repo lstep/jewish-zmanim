@@ -85,3 +85,31 @@ func TestCycleEpochs(t *testing.T) {
 		t.Error("NachYomi before epoch should be false")
 	}
 }
+
+func TestExtraCycleEpochs(t *testing.T) {
+	// Daily Rambam epoch 1984-04-29.
+	if s, ok := DailyRambam1(mustDate(t, "1984-04-29")); !ok || s != "Transmission of the Oral Law 1-21" {
+		t.Errorf("DailyRambam1 epoch = %q ok=%v", s, ok)
+	}
+	// 929 epoch 2014-12-21 -> Genesis 1, cycle 1.
+	if n, ok := Nine29For(mustDate(t, "2014-12-21")); !ok || n.Book != "Genesis" || n.BookChap != 1 || n.Cycle != 1 {
+		t.Errorf("Nine29 epoch = %+v ok=%v", n, ok)
+	}
+	// 929 skips Friday.
+	if _, ok := Nine29For(mustDate(t, "2014-12-26")); ok {
+		t.Error("Nine29 should skip Friday 2014-12-26")
+	}
+	// Dirshu Amud epoch 2023-10-16 -> Berachot 2a.
+	if a, ok := DirshuAmudFor(mustDate(t, "2023-10-16")); !ok || a.Tractate != "Berachot" || a.Amud != 2 || a.Side != "a" {
+		t.Errorf("DirshuAmud epoch = %+v ok=%v", a, ok)
+	}
+	// Kitzur: 1 Nisan -> first Nisan entry.
+	h := hebrew.Date{Year: 5784, Month: 1, Day: 1}
+	if s, ok := KitzurShulchanAruch(h, 'A'); !ok || s == "" {
+		t.Errorf("Kitzur 1 Nisan = %q ok=%v", s, ok)
+	}
+	// Tanya: 19 Kislev -> cycle start (title page region).
+	if s, ok := TanyaYomi(hebrew.Date{Year: 5784, Month: 9, Day: 19}); !ok || s == "" {
+		t.Errorf("Tanya 19 Kislev 5784 = %q ok=%v", s, ok)
+	}
+}

@@ -6,6 +6,7 @@ package learning
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
@@ -256,12 +257,23 @@ func DailyPsalms(h hebrew.Date) string {
 
 // CycleIDs lists the daily-learning cycle identifiers for --cycle filtering.
 func CycleIDs() []string {
-	return []string{"mishna-yomi", "perek-yomi", "nach-yomi", "daily-psalms", "daf-yomi", "daf-weekly"}
+	return []string{
+		"mishna-yomi", "perek-yomi", "nach-yomi", "daily-psalms",
+		"daf-yomi", "daf-weekly", "rambam-1ch", "rambam-3ch",
+		"sefer-hamitzvot", "929", "kitzur", "tanya", "pirkei-avot",
+		"dirshu-amud",
+	}
 }
 
 // ForDate returns all daily-learning readings for a Gregorian date.
-// Cycles that have not yet begun are omitted.
+// Cycles that have not yet begun or have no reading today are omitted.
 func ForDate(t time.Time) []Reading {
+	return ForDateIL(t, false)
+}
+
+// ForDateIL is ForDate with the Israel schedule flag (affects Pirkei
+// Avot holiday skips).
+func ForDateIL(t time.Time, il bool) []Reading {
 	var out []Reading
 	if s, ok := MishnaYomi(t); ok {
 		out = append(out, Reading{Cycle: "mishna-yomi", Name: "Mishna Yomi", Details: s})
@@ -274,5 +286,33 @@ func ForDate(t time.Time) []Reading {
 	}
 	h := hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
 	out = append(out, Reading{Cycle: "daily-psalms", Name: "Daily Psalms", Details: DailyPsalms(h)})
+	if s, ok := DailyRambam1(t); ok {
+		out = append(out, Reading{Cycle: "rambam-1ch", Name: "Daily Rambam (1 ch.)", Details: s})
+	}
+	if s, ok := DailyRambam3(t); ok {
+		out = append(out, Reading{Cycle: "rambam-3ch", Name: "Daily Rambam (3 ch.)", Details: s})
+	}
+	if s, ok := SeferHaMitzvot(t); ok {
+		out = append(out, Reading{Cycle: "sefer-hamitzvot", Name: "Sefer HaMitzvot", Details: s})
+	}
+	if n, ok := Nine29For(t); ok {
+		out = append(out, Reading{Cycle: "929", Name: "929 Tanakh", Details: fmt.Sprintf("%s %d (cycle %d, ch. %d)", n.Book, n.BookChap, n.Cycle, n.Chapter)})
+	}
+	if s, ok := KitzurShulchanAruch(h, 'A'); ok {
+		out = append(out, Reading{Cycle: "kitzur", Name: "Kitzur Shulchan Aruch", Details: s})
+	}
+	if s, ok := TanyaYomi(h); ok {
+		out = append(out, Reading{Cycle: "tanya", Name: "Tanya Yomi", Details: s})
+	}
+	if chs, ok := PirkeiAvot(h, il); ok {
+		parts := make([]string, len(chs))
+		for i, c := range chs {
+			parts[i] = fmt.Sprint(c)
+		}
+		out = append(out, Reading{Cycle: "pirkei-avot", Name: "Pirkei Avot", Details: strings.Join(parts, "-")})
+	}
+	if a, ok := DirshuAmudFor(t); ok {
+		out = append(out, Reading{Cycle: "dirshu-amud", Name: "Dirshu Amud Yomi", Details: fmt.Sprintf("%s %d%s", a.Tractate, a.Amud, a.Side)})
+	}
 	return out
 }
