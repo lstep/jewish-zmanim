@@ -261,7 +261,9 @@ func CycleIDs() []string {
 		"mishna-yomi", "perek-yomi", "nach-yomi", "daily-psalms",
 		"daf-yomi", "daf-weekly", "rambam-1ch", "rambam-3ch",
 		"sefer-hamitzvot", "929", "kitzur", "tanya", "pirkei-avot",
-		"dirshu-amud",
+		"dirshu-amud", "yerushalmi-vilna", "yerushalmi-schottenstein",
+		"shemirat-lashon", "chofetz-chaim", "arukh-shulchan", "dirshu-halacha",
+		"tanakh-yomi",
 	}
 }
 
@@ -314,5 +316,52 @@ func ForDateIL(t time.Time, il bool) []Reading {
 	if a, ok := DirshuAmudFor(t); ok {
 		out = append(out, Reading{Cycle: "dirshu-amud", Name: "Dirshu Amud Yomi", Details: fmt.Sprintf("%s %d%s", a.Tractate, a.Amud, a.Side)})
 	}
+	if y, ok := YerushalmiVilnaFor(t); ok {
+		out = append(out, Reading{Cycle: "yerushalmi-vilna", Name: "Yerushalmi Yomi (Vilna)", Details: fmt.Sprintf("%s %d", y.Tractate, y.Blatt)})
+	}
+	if y, ok := YerushalmiSchottensteinFor(t); ok {
+		out = append(out, Reading{Cycle: "yerushalmi-schottenstein", Name: "Yerushalmi Yomi (Schottenstein)", Details: fmt.Sprintf("%s %d", y.Tractate, y.Blatt)})
+	}
+	if s, ok := ShemiratHaLashonFor(h); ok {
+		book := fmt.Sprintf("Book %d", s.Book)
+		if s.Book == 1 {
+			book = "Book I"
+		}
+		details := book
+		if s.Section != "x" {
+			details += ", " + s.Section
+		}
+		out = append(out, Reading{Cycle: "shemirat-lashon", Name: "Shemirat HaLashon", Details: fmt.Sprintf("%s %s", details, rangeStr(s.Begin, s.End))})
+	}
+	if c, ok := ChofetzChaimFor(h); ok {
+		out = append(out, Reading{Cycle: "chofetz-chaim", Name: "Chofetz Chaim", Details: fmt.Sprintf("%s %s", c.Section, rangeStr(c.Begin, c.End))})
+	}
+	if a, ok := ArukhHaShulchanFor(t); ok {
+		out = append(out, Reading{Cycle: "arukh-shulchan", Name: "Arukh HaShulchan Yomi", Details: a})
+	}
+	if d, ok := DirshuHalachaFor(t); ok {
+		details := fmt.Sprintf("Shulchan Aruch OC %s", rangeStr(d.Begin, d.End))
+		if d.Review {
+			details += " (review)"
+		} else if d.Daf > 0 {
+			details += fmt.Sprintf(" (Mishnah Berurah %d%s)", d.Daf, d.Side)
+		}
+		out = append(out, Reading{Cycle: "dirshu-halacha", Name: "Dirshu Daf HaYomi B'Halacha", Details: details})
+	}
+	if y, ok := TanakhYomiFor(t); ok {
+		verses := y.Verses
+		if verses != "" && verses[0] >= '0' && verses[0] <= '9' {
+			verses = y.Book + " " + verses
+		}
+		out = append(out, Reading{Cycle: "tanakh-yomi", Name: "Tanakh Yomi", Details: fmt.Sprintf("%s Seder %s (%s)", y.Book, y.Seder, verses)})
+	}
 	return out
+}
+
+// rangeStr formats a begin-end pair, collapsing equal or empty ends.
+func rangeStr(b, e string) string {
+	if e == "" || e == b {
+		return b
+	}
+	return b + "-" + e
 }

@@ -202,6 +202,24 @@ verified against TorahCalc /api/dailylearning:
   and end-of-season doubling; --israel for the Israel schedule.
 - Dirshu Amud HaYomi: one amud/day through Bavli, epoch 2023-10-16
   (1 Cheshvan 5784), 5,406-amud cycle.
+- Yerushalmi Yomi (Vilna and Schottenstein editions): one blatt/day
+  through Shas Yerushalmi; Vilna skips Yom Kippur and Tish'a B'Av.
+  Vilna epoch 1980-02-02, Schottenstein epoch 2022-11-14.
+- Shemirat HaLashon: Hebrew-calendar driven two-track table (common/
+  leap years), epoch 21 Sh'vat 5636; 29th of short Cheshvan/Kislev
+  folds the 30th's reading.
+- Chofetz Chaim: 3-year mini-cycle tables for common and leap years,
+  epoch 1 Tishrei 5634; same 29/30 fold.
+- Arukh HaShulchan Yomi: 1,719-day cycle from 29 May 2020 (6 Sivan
+  5780), embedded [section, verse-range] table.
+- Dirshu Daf HaYomi B'Halacha: daily Mishnah Berurah program,
+  Sun-Thu learning days with Fri/Shabbat chazarah; transcribed
+  finite table 2022-02-20 through 2027-08-31 (returns no reading
+  after the horizon).
+- Tanakh Yomi: annual Masoretic sedarim cycle from 23 Tishrei,
+  epoch 26 Oct 1948 (23 Tishrei 5709); skips Shabbat and festivals
+  on the Israel schedule; leap years extend via a second Chronicles
+  block; verses resolved through the Masoretic split/regular tables.
 
 Daf Yomi displayed daf numbers for Kinnim/Tamid/Middot include the
 DAF_OFFSETS adjustments (+21/+24/+32) matching hebcal's printed-folio
@@ -210,13 +228,15 @@ numbering.
 Command: zmanim learning [YYYY-MM-DD] [--cycle ID] [--israel] [--json].
 Cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms, daf-yomi,
 daf-weekly, rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur, tanya,
-pirkei-avot, dirshu-amud.
+pirkei-avot, dirshu-amud, yerushalmi-vilna, yerushalmi-schottenstein,
+shemirat-lashon, chofetz-chaim, arukh-shulchan, dirshu-halacha,
+tanakh-yomi.
 
 Data files in internal/learning/data/ are ported from
 hebcal/hebcal-learning (BSD-2-Clause): mishnehTorah, seferHaMitzvot,
-kitzurSa, tanyaYomi, tanakhNumChap, amudim. Not yet ported: Yerushalmi
-Yomi (Vilna/Schottenstein), Chofetz Chaim, Shemirat HaLashon, Arukh
-HaShulchan Yomi, Dirshu Daf Halacha, Tanakh Yomi.
+kitzurSa, tanyaYomi, tanakhNumChap, amudim, yerushalmiVilnaMap,
+arukhHaShulchanYomi, dirshuDafHalacha, masoretic, plus generated
+shemirat.txt and chofetz.txt schedule extracts.
 `
 
 const cliDoc = `# CLI Reference

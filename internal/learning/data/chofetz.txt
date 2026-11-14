@@ -1,0 +1,248 @@
+simple|1|7|1|11|1|3|Hakdamah|1|4|0|
+simple|2|7|2|11|2|3|Hakdamah|5|10|0|
+simple|3|7|3|11|3|3|Hakdamah|11|16|0|
+simple|4|7|4|11|4|3|Hakdamah|17|22|0|
+simple|5|7|5|11|5|3|Hakdamah|23|27|0|
+simple|6|7|6|11|6|3|Hakdamah|28|33-34|1|34
+simple|7|7|6|11|6|3|Hakdamah|29|32|0|
+simple|8|7|7|11|7|3|Psichah|1|4|0|
+simple|9|7|8|11|8|3|Psichah|5|11|0|
+simple|10|7|9|11|9|3|Lavin|1|2|0|
+simple|11|7|10|11|10|3|Lavin|3|4|0|
+simple|12|7|11|11|11|3|Lavin|5|6|0|
+simple|13|7|12|11|12|3|Lavin|7|9|0|
+simple|14|7|13|11|13|3|Lavin|10|11|0|
+simple|15|7|14|11|14|3|Lavin|12|13|0|
+simple|16|7|15|11|15|3|Lavin|14|15|0|
+simple|17|7|16|11|16|3|Lavin|16|17|0|
+simple|18|7|17|11|17|3|Asin|1|2|0|
+simple|19|7|18|11|18|3|Asin|3|4|0|
+simple|20|7|19|11|19|3|Asin|5|6|0|
+simple|21|7|20|11|20|3|Asin|7|8|0|
+simple|22|7|21|11|21|3|Asin|9|10|0|
+simple|23|7|22|11|22|3|Asin|11|12|0|
+simple|24|7|23|11|23|3|Asin|13|14|0|
+simple|25|7|24|11|24|3|Arurin|||0|
+simple|26|7|25|11|25|3|Hilchos LH|1.1|1.2|0|
+simple|27|7|26|11|26|3|Hilchos LH|1.3|1.4|0|
+simple|28|7|27|11|27|3|Hilchos LH|1.5|1.6|0|
+simple|29|7|28|11|28|3|Hilchos LH|1.7|1.9|0|
+simple|30|7|29|11|29|3|Hilchos LH|2.1|2.2|0|
+simple|1|8|30|11|30|3|Hilchos LH|2.3|2.4|0|
+simple|2|8|1|12|1|4|Hilchos LH|2.5|2.6|0|
+simple|3|8|2|12|2|4|Hilchos LH|2.7|2.8|0|
+simple|4|8|3|12|3|4|Hilchos LH|2.9|2.10|0|
+simple|5|8|4|12|4|4|Hilchos LH|2.11||0|
+simple|6|8|5|12|5|4|Hilchos LH|2.12|2.13|0|
+simple|7|8|6|12|6|4|Hilchos LH|3.1|3.2|0|
+simple|8|8|7|12|7|4|Hilchos LH|3.3|3.4|0|
+simple|9|8|8|12|8|4|Hilchos LH|3.5|3.6|0|
+simple|10|8|9|12|9|4|Hilchos LH|3.7|3.8|0|
+simple|11|8|10|12|10|4|Hilchos LH|4.1|4.2|0|
+simple|12|8|11|12|11|4|Hilchos LH|4.3|4.4|0|
+simple|13|8|12|12|12|4|Hilchos LH|4.5|4.6|0|
+simple|14|8|13|12|13|4|Hilchos LH|4.7|4.8|0|
+simple|15|8|14|12|14|4|Hilchos LH|4.9|4.10|0|
+simple|16|8|15|12|15|4|Hilchos LH|4.11||0|
+simple|17|8|16|12|16|4|Hilchos LH|4.12|5.1|0|
+simple|18|8|17|12|17|4|Hilchos LH|5.2|5.4|0|
+simple|19|8|18|12|18|4|Hilchos LH|5.5|5.6|0|
+simple|20|8|19|12|19|4|Hilchos LH|5.7|5.8|0|
+simple|21|8|20|12|20|4|Hilchos LH|6.1|6.2|0|
+simple|22|8|21|12|21|4|Hilchos LH|6.3|6.4|0|
+simple|23|8|22|12|22|4|Hilchos LH|6.5|6.6|0|
+simple|24|8|23|12|23|4|Hilchos LH|6.7|6.8|0|
+simple|25|8|24|12|24|4|Hilchos LH|6.9|6.10|0|
+simple|26|8|25|12|25|4|Hilchos LH|6.11|6.12|0|
+simple|27|8|26|12|26|4|Hilchos LH|7.1|7.2|0|
+simple|28|8|27|12|27|4|Hilchos LH|7.3|7.4|0|
+simple|29|8|28|12|28|4|Hilchos LH|7.5|7.6|0|
+simple|30|8|29|12|29|4|Hilchos LH|7.7|7.8|0|
+simple|1|9|1|1|1|5|Hilchos LH|7.9||0|
+simple|2|9|2|1|2|5|Hilchos LH|7.10|7.12|0|
+simple|3|9|3|1|3|5|Hilchos LH|7.13|7.14|0|
+simple|4|9|4|1|4|5|Hilchos LH|8.1|8.2|0|
+simple|5|9|5|1|5|5|Hilchos LH|8.3|8.4|0|
+simple|6|9|6|1|6|5|Hilchos LH|8.5|8.7|0|
+simple|7|9|7|1|7|5|Hilchos LH|8.8|8.9|0|
+simple|8|9|8|1|8|5|Hilchos LH|8.10|8.11|0|
+simple|9|9|9|1|9|5|Hilchos LH|8.12||0|
+simple|10|9|10|1|10|5|Hilchos LH|8.13|8.14|0|
+simple|11|9|11|1|11|5|Hilchos LH|9.1|9.2|0|
+simple|12|9|12|1|12|5|Hilchos LH|9.3|9.4|0|
+simple|13|9|13|1|13|5|Hilchos LH|9.5|9.6|0|
+simple|14|9|14|1|14|5|Hilchos LH|10.1|10.2|0|
+simple|15|9|15|1|15|5|Hilchos LH|10.3|10.4|0|
+simple|16|9|16|1|16|5|Hilchos LH|10.5|10.6|0|
+simple|17|9|17|1|17|5|Hilchos LH|10.7|10.8|0|
+simple|18|9|18|1|18|5|Hilchos LH|10.9|10.10|0|
+simple|19|9|19|1|19|5|Hilchos LH|10.11|10.12|0|
+simple|20|9|20|1|20|5|Hilchos LH|10.13|10.14|0|
+simple|21|9|21|1|21|5|Hilchos LH|10.15|10.16|0|
+simple|22|9|22|1|22|5|Hilchos LH|10.17||0|
+simple|23|9|23|1|23|5|Hilchos Rechilus|1.1|1.3|0|
+simple|24|9|24|1|24|5|Hilchos Rechilus|1.4|1.5|0|
+simple|25|9|25|1|25|5|Hilchos Rechilus|1.6|1.7|0|
+simple|26|9|26|1|26|5|Hilchos Rechilus|1.8|1.9|0|
+simple|27|9|27|1|27|5|Hilchos Rechilus|1.10|1.11|0|
+simple|28|9|28|1|28|5|Hilchos Rechilus|2.1|2.2|0|
+simple|29|9|29|1|29|5|Hilchos Rechilus|2.3|2.4|0|
+simple|30|9|30|1|30|5|Hilchos Rechilus|3.1||0|
+simple|1|10|1|2|1|6|Hilchos Rechilus|3.2|3.4|0|
+simple|2|10|2|2|2|6|Hilchos Rechilus|4.1|4.3|0|
+simple|3|10|3|2|3|6|Hilchos Rechilus|5.1|5.2|0|
+simple|4|10|4|2|4|6|Hilchos Rechilus|5.3|5.4|0|
+simple|5|10|5|2|5|6|Hilchos Rechilus|5.5||0|
+simple|6|10|6|2|6|6|Hilchos Rechilus|5.6|5.7|0|
+simple|7|10|7|2|7|6|Hilchos Rechilus|6.1|6.2|0|
+simple|8|10|8|2|8|6|Hilchos Rechilus|6.3|6.4|0|
+simple|9|10|9|2|9|6|Hilchos Rechilus|6.5|6.7|0|
+simple|10|10|10|2|10|6|Hilchos Rechilus|6.8|6.10|0|
+simple|11|10|11|2|11|6|Hilchos Rechilus|7.1||0|
+simple|12|10|12|2|12|6|Hilchos Rechilus|7.2||0|
+simple|13|10|13|2|13|6|Hilchos Rechilus|7.3|7.4|0|
+simple|14|10|14|2|14|6|Hilchos Rechilus|7.5||0|
+simple|15|10|15|2|15|6|Hilchos Rechilus|8.1|8.3|0|
+simple|16|10|16|2|16|6|Hilchos Rechilus|8.4|8.5|0|
+simple|17|10|17|2|17|6|Hilchos Rechilus|9.1|9.2|0|
+simple|18|10|18|2|18|6|Hilchos Rechilus|9.3|9.4|0|
+simple|19|10|19|2|19|6|Hilchos Rechilus|9.5|9.6|0|
+simple|20|10|20|2|20|6|Hilchos Rechilus|9.7|9.9|0|
+simple|21|10|21|2|21|6|Hilchos Rechilus|9.10||0|
+simple|22|10|22|2|22|6|Hilchos Rechilus|9.11|9.12|0|
+simple|23|10|23|2|23|6|Hilchos Rechilus|9.13||0|
+simple|24|10|24|2|24|6|Hilchos Rechilus|9.14|9.15|0|
+simple|25|10|25|2|25|6|Tziyurim|1|3|0|
+simple|26|10|26|2|26|6|Tziyurim|4|5|0|
+simple|27|10|27|2|27|6|Tziyurim|6|7|0|
+simple|28|10|28|2|28|6|Tziyurim|8|9|0|
+simple|29|10|29|2|29|6|Tziyurim|10|11|0|
+leap|1|7|11|11|20|2|Hakdamah|1|4|0|
+leap|2|7|12|11|21|2|Hakdamah|5|10|0|
+leap|3|7|13|11|22|2|Hakdamah|11|16|0|
+leap|4|7|14|11|23|2|Hakdamah|17|22|0|
+leap|5|7|15|11|24|2|Hakdamah|23|27|0|
+leap|6|7|16|11|25|2|Hakdamah|28|33-34|1|34
+leap|7|7|16|11|25|2|Hakdamah|29|32|0|
+leap|8|7|17|11|26|2|Psichah|1|4|0|
+leap|9|7|18|11|27|2|Psichah|5|11|0|
+leap|10|7|19|11|28|2|Lavin|1|2|0|
+leap|11|7|20|11|29|2|Lavin|3|4|0|
+leap|12|7|21|11|1|3|Lavin|5|6|0|
+leap|13|7|22|11|2|3|Lavin|7|9|0|
+leap|14|7|23|11|3|3|Lavin|10|11|0|
+leap|15|7|24|11|4|3|Lavin|12|13|0|
+leap|16|7|25|11|5|3|Lavin|14|15|0|
+leap|17|7|26|11|6|3|Lavin|16|17|0|
+leap|18|7|27|11|7|3|Asin|1|2|0|
+leap|19|7|28|11|8|3|Asin|3|4|0|
+leap|20|7|29|11|9|3|Asin|5|6|0|
+leap|21|7|30|11|10|3|Asin|7|8|0|
+leap|22|7|1|12|11|3|Asin|9|10|0|
+leap|23|7|2|12|12|3|Asin|11|12|0|
+leap|24|7|3|12|13|3|Asin|13|14|0|
+leap|25|7|4|12|14|3|Arurin|||0|
+leap|26|7|5|12|15|3|Hilchos LH|1.1|1.2|0|
+leap|27|7|6|12|16|3|Hilchos LH|1.3|1.4|0|
+leap|28|7|7|12|17|3|Hilchos LH|1.5|1.6|0|
+leap|29|7|8|12|18|3|Hilchos LH|1.7|1.9|0|
+leap|30|7|9|12|19|3|Hilchos LH|2.1|2.2|0|
+leap|1|8|10|12|20|3|Hilchos LH|2.3|2.4|0|
+leap|2|8|11|12|21|3|Hilchos LH|2.5|2.6|0|
+leap|3|8|12|12|22|3|Hilchos LH|2.7|2.8|0|
+leap|4|8|13|12|23|3|Hilchos LH|2.9|2.10|0|
+leap|5|8|14|12|24|3|Hilchos LH|2.11||0|
+leap|6|8|15|12|25|3|Hilchos LH|2.12|2.13|0|
+leap|7|8|16|12|26|3|Hilchos LH|3.1|3.2|0|
+leap|8|8|17|12|27|3|Hilchos LH|3.3|3.4|0|
+leap|9|8|18|12|28|3|Hilchos LH|3.5|3.6|0|
+leap|10|8|19|12|29|3|Hilchos LH|3.7|3.8|0|
+leap|11|8|20|12|30|3|Hilchos LH|4.1|4.2|0|
+leap|12|8|21|12|1|4|Hilchos LH|4.3|4.4|0|
+leap|13|8|22|12|2|4|Hilchos LH|4.5|4.6|0|
+leap|14|8|23|12|3|4|Hilchos LH|4.7|4.8|0|
+leap|15|8|24|12|4|4|Hilchos LH|4.9|4.10|0|
+leap|16|8|25|12|5|4|Hilchos LH|4.11||0|
+leap|17|8|26|12|6|4|Hilchos LH|4.12|4.12|0|
+leap|18|8|27|12|7|4|Hilchos LH|5.1|5.1|0|
+leap|19|8|28|12|8|4|Hilchos LH|5.2|5.2|0|
+leap|20|8|29|12|9|4|Hilchos LH|5.3|5.4|0|
+leap|21|8|30|12|10|4|Hilchos LH|5.5|5.6|0|
+leap|22|8|1|13|11|4|Hilchos LH|5.7|5.8|0|
+leap|23|8|2|13|12|4|Hilchos LH|6.1|6.2|0|
+leap|24|8|3|13|13|4|Hilchos LH|6.3|6.4|0|
+leap|25|8|4|13|14|4|Hilchos LH|6.5|6.6|0|
+leap|26|8|5|13|15|4|Hilchos LH|6.7|6.8|0|
+leap|27|8|6|13|16|4|Hilchos LH|6.9|6.10|0|
+leap|28|8|7|13|17|4|Hilchos LH|6.11|6.12|0|
+leap|29|8|8|13|18|4|Hilchos LH|7.1|7.2|0|
+leap|30|8|9|13|19|4|Hilchos LH|7.3|7.4|0|
+leap|1|9|10|13|20|4|Hilchos LH|7.5|7.6|0|
+leap|2|9|11|13|21|4|Hilchos LH|7.7|7.8|0|
+leap|3|9|12|13|22|4|Hilchos LH|7.9||0|
+leap|4|9|13|13|23|4|Hilchos LH|7.10||0|
+leap|5|9|14|13|24|4|Hilchos LH|7.11|7.12|0|
+leap|6|9|15|13|25|4|Hilchos LH|7.13|7.14|0|
+leap|7|9|16|13|26|4|Hilchos LH|8.1|8.2|0|
+leap|8|9|17|13|27|4|Hilchos LH|8.3|8.4|0|
+leap|9|9|18|13|28|4|Hilchos LH|8.5|8.5|0|
+leap|10|9|19|13|29|4|Hilchos LH|8.6|8.7|0|
+leap|11|9|20|13|1|5|Hilchos LH|8.8|8.9|0|
+leap|12|9|21|13|2|5|Hilchos LH|8.10|8.11|0|
+leap|13|9|22|13|3|5|Hilchos LH|8.12||0|
+leap|14|9|23|13|4|5|Hilchos LH|8.13|8.14|0|
+leap|15|9|24|13|5|5|Hilchos LH|9.1|9.2|0|
+leap|16|9|25|13|6|5|Hilchos LH|9.3|9.4|0|
+leap|17|9|26|13|7|5|Hilchos LH|9.5|9.6|0|
+leap|18|9|27|13|8|5|Hilchos LH|10.1|10.2|0|
+leap|19|9|28|13|9|5|Hilchos LH|10.3|10.3|0|
+leap|20|9|29|13|10|5|Hilchos LH|10.4|10.4|0|
+leap|21|9|1|1|11|5|Hilchos LH|10.5|10.6|0|
+leap|22|9|2|1|12|5|Hilchos LH|10.7|10.8|0|
+leap|23|9|3|1|13|5|Hilchos LH|10.9|10.10|0|
+leap|24|9|4|1|14|5|Hilchos LH|10.11|10.12|0|
+leap|25|9|5|1|15|5|Hilchos LH|10.13|10.13|0|
+leap|26|9|6|1|16|5|Hilchos LH|10.14|10.14|0|
+leap|27|9|7|1|17|5|Hilchos LH|10.15|10.16|0|
+leap|28|9|8|1|18|5|Hilchos LH|10.17||0|
+leap|29|9|9|1|19|5|Hilchos Rechilus|1.1|1.2|0|
+leap|30|9|10|1|20|5|Hilchos Rechilus|1.3|1.3|0|
+leap|1|10|11|1|21|5|Hilchos Rechilus|1.4|1.5|0|
+leap|2|10|12|1|22|5|Hilchos Rechilus|1.6|1.7|0|
+leap|3|10|13|1|23|5|Hilchos Rechilus|1.8|1.9|0|
+leap|4|10|14|1|24|5|Hilchos Rechilus|1.10|1.11|0|
+leap|5|10|15|1|25|5|Hilchos Rechilus|2.1|2.2|0|
+leap|6|10|16|1|26|5|Hilchos Rechilus|2.3|2.4|0|
+leap|7|10|17|1|27|5|Hilchos Rechilus|3.1||0|
+leap|8|10|18|1|28|5|Hilchos Rechilus|3.2|3.4|0|
+leap|9|10|19|1|29|5|Hilchos Rechilus|4.1|4.3|0|
+leap|10|10|20|1|30|5|Hilchos Rechilus|5.1|5.2|0|
+leap|11|10|21|1|1|6|Hilchos Rechilus|5.3|5.4|0|
+leap|12|10|22|1|2|6|Hilchos Rechilus|5.5||0|
+leap|13|10|23|1|3|6|Hilchos Rechilus|5.6|5.7|0|
+leap|14|10|24|1|4|6|Hilchos Rechilus|6.1|6.2|0|
+leap|15|10|25|1|5|6|Hilchos Rechilus|6.3|6.4|0|
+leap|16|10|26|1|6|6|Hilchos Rechilus|6.5|6.6|0|
+leap|17|10|27|1|7|6|Hilchos Rechilus|6.7|6.7|0|
+leap|18|10|28|1|8|6|Hilchos Rechilus|6.8|6.9|0|
+leap|19|10|29|1|9|6|Hilchos Rechilus|6.10||0|
+leap|20|10|30|1|10|6|Hilchos Rechilus|7.1||0|
+leap|21|10|1|2|11|6|Hilchos Rechilus|7.2||0|
+leap|22|10|2|2|12|6|Hilchos Rechilus|7.3|7.4|0|
+leap|23|10|3|2|13|6|Hilchos Rechilus|7.5||0|
+leap|24|10|4|2|14|6|Hilchos Rechilus|8.1|8.3|0|
+leap|25|10|5|2|15|6|Hilchos Rechilus|8.4|8.5|0|
+leap|26|10|6|2|16|6|Hilchos Rechilus|9.1|9.2|0|
+leap|27|10|7|2|17|6|Hilchos Rechilus|9.3|9.4|0|
+leap|28|10|8|2|18|6|Hilchos Rechilus|9.5|9.6|0|
+leap|29|10|9|2|19|6|Hilchos Rechilus|9.7|9.9|0|
+leap|1|11|10|2|20|6|Hilchos Rechilus|9.10||0|
+leap|2|11|11|2|21|6|Hilchos Rechilus|9.11|9.12|0|
+leap|3|11|12|2|22|6|Hilchos Rechilus|9.13||0|
+leap|4|11|13|2|23|6|Hilchos Rechilus|9.14|9.15|0|
+leap|5|11|14|2|24|6|Tziyurim|1|2|0|
+leap|6|11|15|2|25|6|Tziyurim|3|3|0|
+leap|7|11|16|2|26|6|Tziyurim|4|5|0|
+leap|8|11|17|2|27|6|Tziyurim|6|7|0|
+leap|9|11|18|2|28|6|Tziyurim|8|9|0|
+leap|10|11|19|2|29|6|Tziyurim|10|11|0|
