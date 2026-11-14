@@ -14,6 +14,7 @@ import (
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
 	"github.com/lstep/jewish-zmanim/internal/holiday"
+	"github.com/lstep/jewish-zmanim/internal/learning"
 	"github.com/lstep/jewish-zmanim/internal/observance"
 	"github.com/lstep/jewish-zmanim/internal/solar"
 	"github.com/lstep/jewish-zmanim/internal/zmanim"
@@ -134,6 +135,10 @@ func main() {
 		err = cmdOmer(os.Args[2:])
 	case "yahrzeit":
 		err = cmdYahrzeit(os.Args[2:])
+	case "learning":
+		err = cmdLearning(os.Args[2:])
+	case "hachama":
+		err = cmdHachama(os.Args[2:])
 	case "zmanim":
 		err = cmdZmanim(os.Args[2:])
 	case "methods":
@@ -171,6 +176,8 @@ Commands:
   daf        Daf Yomi for a date
   omer       Omer count for a date
   yahrzeit   Yahrzeit dates for a Hebrew date
+  learning   Daily-learning cycles (Mishna/Perek/Nach Yomi, Psalms, Daf-a-Week)
+  hachama    Birkat HaChama date for a Hebrew year (--next for upcoming)
   zmanim     Compute zmanim for a location/date
   methods    List all zmanim methods
   explain    Show documentation for a method
@@ -605,6 +612,101 @@ func cmdYahrzeit(args []string) error {
 	for _, o := range out {
 		fmt.Printf("%-22s %s\n", o.Hebrew, o.Gregorian)
 	}
+	return nil
+}
+
+func cmdLearning(args []string) error {
+	fs := flag.NewFlagSet("learning", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	cycle := fs.String("cycle", "", "limit to one cycle: "+strings.Join(learning.CycleIDs(), ", "))
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim learning [YYYY-MM-DD] [--cycle ID] [--json]")
+	}
+	bools := map[string]bool{"json": true}
+	fa, pa := splitArgs(args, bools)
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	var t time.Time
+	var err error
+	if len(pa) == 0 {
+		t = time.Now()
+	} else {
+		t, err = time.Parse("2006-01-02", pa[0])
+		if err != nil {
+			return err
+		}
+	}
+	readings := learning.ForDate(t)
+	dyf := observance.DafYomiFor(t)
+	readings = append(readings, learning.Reading{
+		Cycle: "daf-yomi", Name: "Daf Yomi",
+		Details: fmt.Sprintf("%s %d (cycle %d)", dyf.Tractate, dyf.Daf, dyf.Cycle),
+	})
+	dw := observance.DafWeeklyFor(t)
+	readings = append(readings, learning.Reading{
+		Cycle: "daf-weekly", Name: "Daf-a-Week",
+		Details: fmt.Sprintf("%s %d", dw.Tractate, dw.Daf),
+	})
+	if *cycle != "" {
+		filtered := readings[:0]
+		for _, r := range readings {
+			if r.Cycle == *cycle {
+				filtered = append(filtered, r)
+			}
+		}
+		if len(filtered) == 0 {
+			return fmt.Errorf("unknown cycle %q (want one of: %s)", *cycle, strings.Join(learning.CycleIDs(), ", "))
+		}
+		readings = filtered
+	}
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"date": t.Format("2006-01-02"), "readings": readings,
+		})
+	}
+	fmt.Printf("%s\n", t.Format("2006-01-02"))
+	for _, r := range readings {
+		fmt.Printf("  %-14s %s\n", r.Name+":", r.Details)
+	}
+	return nil
+}
+
+func cmdHachama(args []string) error {
+	fs := flag.NewFlagSet("hachama", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	cf := parseCommon(fs)
+	year := fs.Int("year", 0, "Hebrew year")
+	next := fs.Bool("next", false, "next occurrence from today")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: zmanim hachama [--year N | --next] [--json]")
+	}
+	fa, _ := splitArgs(args, map[string]bool{"json": true, "next": true})
+	if err := fs.Parse(fa); err != nil {
+		return err
+	}
+	var h hebrew.Date
+	var ok bool
+	if *next || *year == 0 {
+		// --next or no arguments: next occurrence from today.
+		loc, _ := time.LoadLocation("Asia/Jerusalem")
+		t := time.Now().In(loc)
+		today := hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
+		h, ok = observance.NextHachama(today)
+	} else {
+		h, ok = observance.HachamaForYear(*year)
+	}
+	if !ok {
+		return fmt.Errorf("no Birkat HaChama in that range")
+	}
+	g, _ := observance.HachamaGregorian(h)
+	if cf.jsonOut {
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{
+			"hebrew": h.String(), "gregorian": g.Format("2006-01-02"),
+		})
+	}
+	fmt.Printf("Birkat HaChama: %s (%s)\n", h, g.Format("2006-01-02"))
 	return nil
 }
 
