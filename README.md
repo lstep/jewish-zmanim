@@ -141,3 +141,43 @@ See `docs/oracles.md` for sources, endpoints, and tolerances.
 
 Tagged `v*` releases build via GoReleaser: darwin/linux/windows ×
 amd64/arm64 (+linux armv7), tar.gz/zip archives with SHA256SUMS.
+
+## References & credits
+
+This project stands on the work of others. With thanks:
+
+- **[hebcal](https://github.com/hebcal/hebcal)** (`@hebcal/core`,
+  `@hebcal/hdate`, `hebcal-go`) — the reference implementation for the
+  Hebrew calendar arithmetic (dechiyot, molad, Rosh Chodesh), Birkat
+  HaChama, Daf Yomi offsets, Tanakh Yomi logic, and the Parashat
+  HaShavua cycle algorithm. Algorithms and constants were ported and
+  re-implemented in Go.
+- **[hebcal-learning](https://github.com/hebcal/hebcal-learning)**
+  (BSD-2-Clause) — source of the daily-learning cycle tables ported
+  into `internal/learning/data/` (mishnah/masechet counts, Rambam,
+  Sefer HaMitzvot, Kitzur, Tanya, 929, Yerushalmi, Shemirat HaLashon,
+  Chofetz Chaim, Arukh HaShulchan, Dirshu schedules, Masoretic
+  verses).
+- **[NOAA / Jean Meeus](https://gml.noaa.gov/grad/solcalc/)** — solar
+  position and rise/set algorithms (Astronomical Algorithms) used for
+  the zmanim engine.
+- **[TorahCalc](https://torahcalc.com)** — independent oracle used to
+  validate all daily-learning cycles and Birkat HaChama.
+- **[Shas.org](https://shas.org)** — Daf Yomi oracle.
+- **[Hebcal](https://www.hebcal.com)**, **[Am Hazak](https://www.amhazak.com)**,
+  **[OU](https://www.ou.org)**, **[sunrise-sunset.org](https://sunrise-sunset.org)**,
+  **[zmanapi.com](https://zmanapi.com)** — public APIs used as
+  validation oracles (see `docs/oracles.md`).
+- **[Sefaria](https://www.sefaria.org)** — source texts referenced by
+  learning-cycle outputs.
+- **[KosherJava](https://github.com/KosherJava/zmanim)** — catalog of
+  zmanim calculation methods and customs consulted for the opinion
+  taxonomy.
+- **[Agent Skills](https://agentskills.io)** / `npx skills`
+  ([vercel-labs/skills](https://github.com/vercel-labs/skills)) — the
+  open skill format and installer used for `skills/zmanim/`.
+- **[GoReleaser](https://goreleaser.com)** — cross-platform release
+  builds.
+
+Validation fixtures in `testdata/` were recorded from the public APIs
+above; live tests re-check them in CI.
