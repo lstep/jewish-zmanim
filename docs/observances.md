@@ -76,9 +76,31 @@ verified against TorahCalc /api/dailylearning:
   Psalms 140-150.
 - Daf-a-Week: each daf slot studied one week; epoch 2005-03-06 (25 Adar I
   5765), 18,977-day cycle (2,711 weeks), weeks run Sunday-Saturday.
+- Daily Rambam: Mishneh Torah 1 chapter/day (1,017-day cycle, epoch
+  1984-04-29) and 3 chapters/day (339-day cycle, two schedule adjustments).
+- Sefer HaMitzvot: one day's mitzvah list, 339-day cycle, same epoch.
+- 929 (Tanakh B'yachad): 5 chapters/week, Fri/Sat skipped, ~3.5-year
+  cycles from 2014-12-21 with a historical cycle-1/2 gap.
+- Kitzur Shulchan Aruch Yomi: Hebrew-calendar driven monthly tables;
+  Adar II uses Leap Option A (Shmita, default) or B (Brachot v'Tefilah).
+- Tanya Yomi: all five parts over a Hebrew year starting 19 Kislev;
+  separate regular/leap tables, 29th+30th combined in short months.
+- Pirkei Avot: Shabbatot between Pesach and Rosh Hashanah; holiday skips
+  and end-of-season doubling; --israel for the Israel schedule.
+- Dirshu Amud HaYomi: one amud/day through Bavli, epoch 2023-10-16
+  (1 Cheshvan 5784), 5,406-amud cycle.
 
 Daf Yomi displayed daf numbers for Kinnim/Tamid/Middot include the
 DAF_OFFSETS adjustments (+21/+24/+32) matching hebcal's printed-folio
 numbering.
 
-Command: zmanim learning [YYYY-MM-DD] [--cycle ID] [--json].
+Command: zmanim learning [YYYY-MM-DD] [--cycle ID] [--israel] [--json].
+Cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms, daf-yomi,
+daf-weekly, rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur, tanya,
+pirkei-avot, dirshu-amud.
+
+Data files in internal/learning/data/ are ported from
+hebcal/hebcal-learning (BSD-2-Clause): mishnehTorah, seferHaMitzvot,
+kitzurSa, tanyaYomi, tanakhNumChap, amudim. Not yet ported: Yerushalmi
+Yomi (Vilna/Schottenstein), Chofetz Chaim, Shemirat HaLashon, Arukh
+HaShulchan Yomi, Dirshu Daf Halacha, Tanakh Yomi.
