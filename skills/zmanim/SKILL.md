@@ -69,9 +69,10 @@ zmanim explain tzeit-7.083            # full documentation for one method
 ```
 
 Daily-learning cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms,
-daf-yomi, daf-weekly, rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur,
-tanya, pirkei-avot, dirshu-amud, yerushalmi-vilna, yerushalmi-schottenstein,
-shemirat-lashon, chofetz-chaim, arukh-shulchan, dirshu-halacha, tanakh-yomi.
+rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur, tanya, pirkei-avot,
+dirshu-amud, yerushalmi-vilna, yerushalmi-schottenstein, shemirat-lashon,
+chofetz-chaim, arukh-shulchan, dirshu-halacha, tanakh-yomi, daf-yomi,
+daf-weekly.
 Note: dirshu-halacha is a finite transcribed table ending 2027-08-31.
 
 For any date/location question, run the CLI rather than computing by hand —

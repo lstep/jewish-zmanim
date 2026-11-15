@@ -6,7 +6,6 @@ package learning
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
@@ -123,14 +122,12 @@ var (
 	mishnaYomiEpoch = absOfYMD(1947, 5, 20) // 1 Sivan 5707
 	perekYomiEpoch  = absOfYMD(2002, 2, 9)  // 27 Sh'vat 5762
 	nachYomiEpoch   = absOfYMD(2007, 11, 1) // 20 Cheshvan 5768
-	dafWeeklyEpoch  = absOfYMD(2005, 3, 6)  // 25 Adar I 5765
 )
 
 const (
 	mishnaYomiLen = 2096 // 4192 mishnayot / 2 per day
 	perekYomiLen  = 525
 	nachYomiLen   = 742
-	dafWeeklyLen  = 2711 * 7 // one week per daf slot
 )
 
 // --- Nach Yomi table (books after the Torah; 742 chapters) ---
@@ -164,15 +161,6 @@ func init() {
 			}{b.name, c})
 		}
 	}
-}
-
-// --- Public API ---
-
-// Reading is one daily-learning result.
-type Reading struct {
-	Cycle   string `json:"cycle"`
-	Name    string `json:"name"`
-	Details string `json:"details"`
 }
 
 func dayNum(abs, epoch, length int) int {
@@ -253,109 +241,6 @@ func DailyPsalms(h hebrew.Date) string {
 	}
 	p := psalmSchedule[h.Day]
 	return p[0] + "-" + p[1]
-}
-
-// CycleIDs lists the daily-learning cycle identifiers for --cycle filtering.
-func CycleIDs() []string {
-	return []string{
-		"mishna-yomi", "perek-yomi", "nach-yomi", "daily-psalms",
-		"daf-yomi", "daf-weekly", "rambam-1ch", "rambam-3ch",
-		"sefer-hamitzvot", "929", "kitzur", "tanya", "pirkei-avot",
-		"dirshu-amud", "yerushalmi-vilna", "yerushalmi-schottenstein",
-		"shemirat-lashon", "chofetz-chaim", "arukh-shulchan", "dirshu-halacha",
-		"tanakh-yomi",
-	}
-}
-
-// ForDate returns all daily-learning readings for a Gregorian date.
-// Cycles that have not yet begun or have no reading today are omitted.
-func ForDate(t time.Time) []Reading {
-	return ForDateIL(t, false)
-}
-
-// ForDateIL is ForDate with the Israel schedule flag (affects Pirkei
-// Avot holiday skips).
-func ForDateIL(t time.Time, il bool) []Reading {
-	var out []Reading
-	if s, ok := MishnaYomi(t); ok {
-		out = append(out, Reading{Cycle: "mishna-yomi", Name: "Mishna Yomi", Details: s})
-	}
-	if s, ok := PerekYomi(t); ok {
-		out = append(out, Reading{Cycle: "perek-yomi", Name: "Perek Yomi", Details: s})
-	}
-	if s, ok := NachYomi(t); ok {
-		out = append(out, Reading{Cycle: "nach-yomi", Name: "Nach Yomi", Details: s})
-	}
-	h := hebrew.GregorianToHebrew(hebrew.GregorianDate{Year: t.Year(), Month: int(t.Month()), Day: t.Day()})
-	out = append(out, Reading{Cycle: "daily-psalms", Name: "Daily Psalms", Details: DailyPsalms(h)})
-	if s, ok := DailyRambam1(t); ok {
-		out = append(out, Reading{Cycle: "rambam-1ch", Name: "Daily Rambam (1 ch.)", Details: s})
-	}
-	if s, ok := DailyRambam3(t); ok {
-		out = append(out, Reading{Cycle: "rambam-3ch", Name: "Daily Rambam (3 ch.)", Details: s})
-	}
-	if s, ok := SeferHaMitzvot(t); ok {
-		out = append(out, Reading{Cycle: "sefer-hamitzvot", Name: "Sefer HaMitzvot", Details: s})
-	}
-	if n, ok := Nine29For(t); ok {
-		out = append(out, Reading{Cycle: "929", Name: "929 Tanakh", Details: fmt.Sprintf("%s %d (cycle %d, ch. %d)", n.Book, n.BookChap, n.Cycle, n.Chapter)})
-	}
-	if s, ok := KitzurShulchanAruch(h, 'A'); ok {
-		out = append(out, Reading{Cycle: "kitzur", Name: "Kitzur Shulchan Aruch", Details: s})
-	}
-	if s, ok := TanyaYomi(h); ok {
-		out = append(out, Reading{Cycle: "tanya", Name: "Tanya Yomi", Details: s})
-	}
-	if chs, ok := PirkeiAvot(h, il); ok {
-		parts := make([]string, len(chs))
-		for i, c := range chs {
-			parts[i] = fmt.Sprint(c)
-		}
-		out = append(out, Reading{Cycle: "pirkei-avot", Name: "Pirkei Avot", Details: strings.Join(parts, "-")})
-	}
-	if a, ok := DirshuAmudFor(t); ok {
-		out = append(out, Reading{Cycle: "dirshu-amud", Name: "Dirshu Amud Yomi", Details: fmt.Sprintf("%s %d%s", a.Tractate, a.Amud, a.Side)})
-	}
-	if y, ok := YerushalmiVilnaFor(t); ok {
-		out = append(out, Reading{Cycle: "yerushalmi-vilna", Name: "Yerushalmi Yomi (Vilna)", Details: fmt.Sprintf("%s %d", y.Tractate, y.Blatt)})
-	}
-	if y, ok := YerushalmiSchottensteinFor(t); ok {
-		out = append(out, Reading{Cycle: "yerushalmi-schottenstein", Name: "Yerushalmi Yomi (Schottenstein)", Details: fmt.Sprintf("%s %d", y.Tractate, y.Blatt)})
-	}
-	if s, ok := ShemiratHaLashonFor(h); ok {
-		book := fmt.Sprintf("Book %d", s.Book)
-		if s.Book == 1 {
-			book = "Book I"
-		}
-		details := book
-		if s.Section != "x" {
-			details += ", " + s.Section
-		}
-		out = append(out, Reading{Cycle: "shemirat-lashon", Name: "Shemirat HaLashon", Details: fmt.Sprintf("%s %s", details, rangeStr(s.Begin, s.End))})
-	}
-	if c, ok := ChofetzChaimFor(h); ok {
-		out = append(out, Reading{Cycle: "chofetz-chaim", Name: "Chofetz Chaim", Details: fmt.Sprintf("%s %s", c.Section, rangeStr(c.Begin, c.End))})
-	}
-	if a, ok := ArukhHaShulchanFor(t); ok {
-		out = append(out, Reading{Cycle: "arukh-shulchan", Name: "Arukh HaShulchan Yomi", Details: a})
-	}
-	if d, ok := DirshuHalachaFor(t); ok {
-		details := fmt.Sprintf("Shulchan Aruch OC %s", rangeStr(d.Begin, d.End))
-		if d.Review {
-			details += " (review)"
-		} else if d.Daf > 0 {
-			details += fmt.Sprintf(" (Mishnah Berurah %d%s)", d.Daf, d.Side)
-		}
-		out = append(out, Reading{Cycle: "dirshu-halacha", Name: "Dirshu Daf HaYomi B'Halacha", Details: details})
-	}
-	if y, ok := TanakhYomiFor(t); ok {
-		verses := y.Verses
-		if verses != "" && verses[0] >= '0' && verses[0] <= '9' {
-			verses = y.Book + " " + verses
-		}
-		out = append(out, Reading{Cycle: "tanakh-yomi", Name: "Tanakh Yomi", Details: fmt.Sprintf("%s Seder %s (%s)", y.Book, y.Seder, verses)})
-	}
-	return out
 }
 
 // rangeStr formats a begin-end pair, collapsing equal or empty ends.

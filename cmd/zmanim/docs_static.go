@@ -176,8 +176,8 @@ zmanim hachama (next occurrence).
 
 ## Daily Learning Cycles
 
-Arithmetic cycles on absolute days, ported from hebcal/hebcal-learning and
-verified against TorahCalc /api/dailylearning:
+Arithmetic cycles on absolute days, ported from hebcal/hebcal-learning and,
+where a public oracle exists, verified against TorahCalc /api/dailylearning:
 
 - Mishna Yomi: 2 mishnayot/day, 4,192 total, epoch 1947-05-20 (1 Sivan 5707),
   2,096-day cycle. Data: 63 tractates x chapter mishnah-counts.
@@ -226,11 +226,10 @@ DAF_OFFSETS adjustments (+21/+24/+32) matching hebcal's printed-folio
 numbering.
 
 Command: zmanim learning [YYYY-MM-DD] [--cycle ID] [--israel] [--json].
-Cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms, daf-yomi,
-daf-weekly, rambam-1ch, rambam-3ch, sefer-hamitzvot, 929, kitzur, tanya,
-pirkei-avot, dirshu-amud, yerushalmi-vilna, yerushalmi-schottenstein,
-shemirat-lashon, chofetz-chaim, arukh-shulchan, dirshu-halacha,
-tanakh-yomi.
+Cycle IDs: mishna-yomi, perek-yomi, nach-yomi, daily-psalms, rambam-1ch,
+rambam-3ch, sefer-hamitzvot, 929, kitzur, tanya, pirkei-avot, dirshu-amud,
+yerushalmi-vilna, yerushalmi-schottenstein, shemirat-lashon, chofetz-chaim,
+arukh-shulchan, dirshu-halacha, tanakh-yomi, daf-yomi, daf-weekly.
 
 Data files in internal/learning/data/ are ported from
 hebcal/hebcal-learning (BSD-2-Clause): mishnehTorah, seferHaMitzvot,
@@ -281,13 +280,16 @@ use civil rules of that zone.
 const oraclesDoc = `# Oracle Sources (live validation)
 
 Independent public APIs used to validate this implementation. Live tests
-are opt-in (-tags=live or ZMANIM_LIVE=1) and respect rate limits.
+are opt-in (-tags=live or ZMANIM_LIVE=1, run weekly in CI) and respect
+rate limits. Automated live coverage currently exists for Hebcal zmanim,
+Shas.org Daf Yomi, and TorahCalc /api/dailylearning; the other sources
+below are manual spot-checks or fixture-only oracles.
 
 | Source | Endpoints | Covers |
 |---|---|---|
 | Hebcal | /zmanim, /hebcal, /shabbat, /converter, /leyning, /yahrzeit | zmanim (all opinions), holidays, parsha, conversions; sec=1 precision; i=on for Israel |
 | Am Hazak | /api/zmanim, /api/shabbat-times, /api/city-search | zmanim, shabbat times |
-| TorahCalc | /api/zmanim, /api/dailylearning, /api/dateconverter, /api/hachama | zmanim, 12 daily-learning cycles, Birkat HaChama |
+| TorahCalc | /api/zmanim, /api/dailylearning, /api/dateconverter, /api/hachama | zmanim, 16 daily-learning cycles, Birkat HaChama |
 | OU | getCalendarData.php | zmanim |
 | sunrise-sunset.org | /v2 | independent solar engine check |
 | zmanapi.com | REST | zmanim incl. yom-tov day logic |
