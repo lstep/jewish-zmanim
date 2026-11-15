@@ -21,7 +21,8 @@ func cmdDocs(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim docs [--dir docs]")
 	}
-	if err := fs.Parse(args); err != nil {
+	fa, _ := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(*dir, 0o755); err != nil {

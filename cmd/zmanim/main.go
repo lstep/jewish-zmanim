@@ -101,7 +101,11 @@ func splitArgs(args []string, fs *flag.FlagSet) (flags, pos []string) {
 	})
 	for i := 0; i < len(args); i++ {
 		a := args[i]
-		if strings.HasPrefix(a, "-") {
+		if a == "--" {
+			pos = append(pos, args[i+1:]...)
+			break
+		}
+		if strings.HasPrefix(a, "-") && a != "-" {
 			flags = append(flags, a)
 			name := strings.TrimLeft(a, "-")
 			if j := strings.IndexByte(name, '='); j >= 0 {
