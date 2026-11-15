@@ -47,7 +47,9 @@ binary for macOS, Linux, and Windows (amd64/arm64).
 
 ### Daily learning (`zmanim learning`)
 
-21 cycles, all verified against TorahCalc `/api/dailylearning`:
+21 cycles; the 16 exposed by TorahCalc `/api/dailylearning` are verified
+against it (929, Tanya Yomi, Dirshu Amud Yomi, Dirshu Daf HaYomi
+B'Halacha, and Tanakh Yomi have no public oracle):
 
 | Cycle | Notes |
 |---|---|
