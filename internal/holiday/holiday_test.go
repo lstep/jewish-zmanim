@@ -189,3 +189,17 @@ func TestTimes(t *testing.T) {
 	evs = check(Observance{Name: "Chanukah", Kind: MinorFestival, TimeRule: TimeRuleChanukah, Dates: dates}, wants)
 	golden(evs, 0, "2023-12-08 16:17")
 }
+
+func TestDaysTimeRulesValid(t *testing.T) {
+	valid := map[TimeRule]bool{
+		TimeRuleYomTov: true, TimeRuleFastMinor: true, TimeRuleFastMajor: true,
+		TimeRuleMinor: true, TimeRuleChanukah: true,
+	}
+	for _, y := range []int{5780, 5784, 5785, 5788} {
+		for _, o := range append(Days(y, false), Days(y, true)...) {
+			if !valid[o.TimeRule] {
+				t.Errorf("%s %d: unknown TimeRule %q", o.Name, y, o.TimeRule)
+			}
+		}
+	}
+}
