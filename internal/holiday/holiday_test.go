@@ -188,6 +188,43 @@ func TestTimes(t *testing.T) {
 	}
 	evs = check(Observance{Name: "Chanukah", Kind: MinorFestival, TimeRule: TimeRuleChanukah, Dates: dates}, wants)
 	golden(evs, 0, "2023-12-08 16:17")
+
+	// Second-day Yom Tov (EveIsYomTov): candle = prior day's tzeit,
+	// not the regular erev shkiah offset. Shavuot II 5784 = 7 Sivan
+	// (Jun 13); eve = Shavuot I (Jun 12) whose tzeit ends 20:26.
+	hd = hebrew.Date{Year: 5784, Month: 3, Day: 7}
+	eve = eveOf(hd)
+	eveTz, _ := dayOf(eve).Tzeit(op.TzeitDeg)
+	tz, _ = dayOf(hd).Tzeit(op.TzeitDeg)
+	evs = check(Observance{Name: "Shavuot II", Kind: YomTov, TimeRule: TimeRuleYomTov,
+		Dates: []hebrew.Date{hd}, EveIsYomTov: true},
+		[]want{
+			{"candle-lighting", eveTz, hd},
+			{"tzeit (end of YT)", tz, hd},
+		})
+	golden(evs, 0, "2024-06-12 20:26")
+}
+
+func TestEveIsYomTovFlags(t *testing.T) {
+	flagged := func(obs []Observance, name string) bool {
+		for _, o := range obs {
+			if o.Name == name {
+				return o.EveIsYomTov
+			}
+		}
+		t.Fatalf("%s not found", name)
+		return false
+	}
+	di := Days(5784, true)
+	if !flagged(di, "Shavuot II") || !flagged(di, "Simchat Torah") {
+		t.Fatal("diaspora second-day Yom Tov must set EveIsYomTov")
+	}
+	il := Days(5784, false)
+	for _, name := range []string{"Shavuot", "Shemini Atzeret / Simchat Torah", "Rosh Hashanah", "Pesach VII"} {
+		if flagged(il, name) {
+			t.Fatalf("%s must not set EveIsYomTov", name)
+		}
+	}
 }
 
 func TestDaysTimeRulesValid(t *testing.T) {
