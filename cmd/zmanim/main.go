@@ -90,8 +90,15 @@ func (c *commonFlags) place() (solar.Place, string, error) {
 
 // splitArgs separates flag args from positional args so flags may appear
 // after positional arguments (Go's flag package stops at the first
-// positional). boolFlags lists flag names that take no value.
-func splitArgs(args []string, boolFlags map[string]bool) (flags, pos []string) {
+// positional). Boolean flags are derived from fs itself
+// (flag.Value.IsBoolFlag), so the set cannot desync from the FlagSet.
+func splitArgs(args []string, fs *flag.FlagSet) (flags, pos []string) {
+	bools := map[string]bool{}
+	fs.VisitAll(func(f *flag.Flag) {
+		if bv, ok := f.Value.(interface{ IsBoolFlag() bool }); ok && bv.IsBoolFlag() {
+			bools[f.Name] = true
+		}
+	})
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if strings.HasPrefix(a, "-") {
@@ -100,7 +107,7 @@ func splitArgs(args []string, boolFlags map[string]bool) (flags, pos []string) {
 			if j := strings.IndexByte(name, '='); j >= 0 {
 				name = name[:j]
 			}
-			if !boolFlags[name] && !strings.Contains(a, "=") && i+1 < len(args) {
+			if !bools[name] && !strings.Contains(a, "=") && i+1 < len(args) {
 				flags = append(flags, args[i+1])
 				i++
 			}
@@ -240,15 +247,16 @@ func cmdConvert(args []string) error {
 	g2h := fs.Bool("g2h", false, "Gregorian -> Hebrew")
 	h2g := fs.Bool("h2g", false, "Hebrew -> Gregorian (args: day month year)")
 	julian := fs.Bool("julian", false, "use Julian calendar")
-	if err := fs.Parse(args); err != nil {
+	fa, pa := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
 	switch {
 	case *g2h:
-		if fs.NArg() != 1 {
+		if len(pa) != 1 {
 			return fmt.Errorf("convert --g2h needs YYYY-MM-DD")
 		}
-		t, err := time.Parse("2006-01-02", fs.Arg(0))
+		t, err := time.Parse("2006-01-02", pa[0])
 		if err != nil {
 			return err
 		}
@@ -261,13 +269,13 @@ func cmdConvert(args []string) error {
 		}
 		fmt.Println(h.String())
 	case *h2g:
-		if fs.NArg() != 3 {
+		if len(pa) != 3 {
 			return fmt.Errorf("convert --h2g needs day month year")
 		}
 		var d, m, y int
-		fmt.Sscanf(fs.Arg(0), "%d", &d)
-		fmt.Sscanf(fs.Arg(1), "%d", &m)
-		fmt.Sscanf(fs.Arg(2), "%d", &y)
+		fmt.Sscanf(pa[0], "%d", &d)
+		fmt.Sscanf(pa[1], "%d", &m)
+		fmt.Sscanf(pa[2], "%d", &y)
 		h := hebrew.Date{Year: y, Month: m, Day: d}
 		var g hebrew.GregorianDate
 		var ok bool
@@ -282,8 +290,8 @@ func cmdConvert(args []string) error {
 		fmt.Printf("%04d-%02d-%02d\n", g.Year, g.Month, g.Day)
 	default:
 		// Friendly form: "zmanim convert 15 Nisan 5784".
-		if fs.NArg() > 0 {
-			h, err := parseHebrewDate(strings.Join(fs.Args(), " "))
+		if len(pa) > 0 {
+			h, err := parseHebrewDate(strings.Join(pa, " "))
 			if err != nil {
 				return err
 			}
@@ -310,7 +318,7 @@ func cmdDate(args []string) error {
 	fs := flag.NewFlagSet("date", flag.ContinueOnError)
 	cf := parseCommon(fs)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim date [YYYY-MM-DD] [--tz ...] [--json]") }
-	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -342,14 +350,15 @@ func cmdMolad(args []string) error {
 	fs := flag.NewFlagSet("molad", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim molad <hebrew-year> [--json]") }
 	jsonOut := fs.Bool("json", false, "")
-	if err := fs.Parse(args); err != nil {
+	fa, pa := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
-	if fs.NArg() != 1 {
+	if len(pa) != 1 {
 		return fmt.Errorf("molad needs a Hebrew year")
 	}
 	var y int
-	fmt.Sscanf(fs.Arg(0), "%d", &y)
+	fmt.Sscanf(pa[0], "%d", &y)
 	// Print molad of each month + RH.
 	type row struct {
 		Month  string `json:"month"`
@@ -394,7 +403,7 @@ func cmdHolidays(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim holidays <hebrew-year|YYYY-MM-DD> [--diaspora] [--times] [--json]")
 	}
-	fa, pa := splitArgs(args, map[string]bool{"diaspora": true, "times": true, "json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -496,7 +505,7 @@ func cmdParsha(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim parsha [YYYY-MM-DD] [--israel] [--year N] [--hebrew] [--json]")
 	}
-	fa, pa := splitArgs(args, map[string]bool{"israel": true, "hebrew": true, "json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -555,7 +564,7 @@ func cmdDaf(args []string) error {
 	fs.SetOutput(os.Stderr)
 	cf := parseCommon(fs)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim daf [YYYY-MM-DD] [--json]") }
-	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -582,7 +591,7 @@ func cmdOmer(args []string) error {
 	fs.SetOutput(os.Stderr)
 	cf := parseCommon(fs)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim omer [YYYY-MM-DD] [--json]") }
-	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -624,7 +633,7 @@ func cmdYahrzeit(args []string) error {
 		fmt.Fprintln(os.Stderr, "usage: zmanim yahrzeit <D Month YYYY> [--years N] [--json]")
 	}
 	cf := parseCommon(fs)
-	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -667,8 +676,7 @@ func cmdLearning(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim learning [YYYY-MM-DD] [--cycle ID] [--israel] [--json]")
 	}
-	bools := map[string]bool{"json": true, "israel": true}
-	fa, pa := splitArgs(args, bools)
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -716,7 +724,7 @@ func cmdHachama(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim hachama [--year N | --next] [--json]")
 	}
-	fa, _ := splitArgs(args, map[string]bool{"json": true, "next": true})
+	fa, _ := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -751,10 +759,11 @@ func cmdCities(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim cities [name-or-country substring] [--limit N] [--json]")
 	}
-	if err := fs.Parse(args); err != nil {
+	fa, pa := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
-	q := strings.Join(fs.Args(), " ")
+	q := strings.Join(pa, " ")
 	if q == "" {
 		fmt.Fprintln(os.Stderr, "usage: zmanim cities <name-or-country substring> [--limit N] [--json]")
 		return fmt.Errorf("missing search text")
@@ -782,7 +791,7 @@ func cmdZmanim(args []string) error {
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "usage: zmanim zmanim [YYYY-MM-DD] [--lat --lon --tz] [--opinion gra] [--methods a,b] [--json]")
 	}
-	fa, pa := splitArgs(args, map[string]bool{"json": true})
+	fa, pa := splitArgs(args, fs)
 	if err := fs.Parse(fa); err != nil {
 		return err
 	}
@@ -847,7 +856,8 @@ func cmdMethods(args []string) error {
 	fs := flag.NewFlagSet("methods", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim methods [--json]") }
 	jsonOut := fs.Bool("json", false, "")
-	if err := fs.Parse(args); err != nil {
+	fa, _ := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
 	if *jsonOut {
@@ -863,15 +873,16 @@ func cmdExplain(args []string) error {
 	fs := flag.NewFlagSet("explain", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, "usage: zmanim explain <method-id> [--json]") }
 	jsonOut := fs.Bool("json", false, "")
-	if err := fs.Parse(args); err != nil {
+	fa, pa := splitArgs(args, fs)
+	if err := fs.Parse(fa); err != nil {
 		return err
 	}
-	if fs.NArg() != 1 {
+	if len(pa) != 1 {
 		return fmt.Errorf("explain needs a method id")
 	}
-	m, ok := zmanim.MethodByID(fs.Arg(0))
+	m, ok := zmanim.MethodByID(pa[0])
 	if !ok {
-		return fmt.Errorf("unknown method %q", fs.Arg(0))
+		return fmt.Errorf("unknown method %q", pa[0])
 	}
 	if *jsonOut {
 		return json.NewEncoder(os.Stdout).Encode(m)
