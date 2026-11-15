@@ -422,7 +422,6 @@ func cmdHolidays(args []string) error {
 	// Optional halachic times.
 	var p solar.Place
 	var op zmanim.Opinion
-	var dayFn func(h hebrew.Date) *zmanim.Day
 	if *times {
 		var err error
 		p, _, err = cf.place()
@@ -430,14 +429,6 @@ func cmdHolidays(args []string) error {
 			return err
 		}
 		op, _ = zmanim.OpinionByID(*opinion)
-		dayFn = func(h hebrew.Date) *zmanim.Day {
-			g, ok := hebrew.HebrewToGregorian(h)
-			if !ok {
-				return &zmanim.Day{}
-			}
-			ct := time.Date(g.Year, time.Month(g.Month), g.Day, 12, 0, 0, 0, p.Loc)
-			return zmanim.NewEngine(p, ct, op).Compute()
-		}
 	}
 
 	type row struct {
@@ -454,11 +445,11 @@ func cmdHolidays(args []string) error {
 	}
 	rows := []row{}
 	for _, o := range obs {
-		if *times && dayFn != nil {
+		if *times {
 			// Group timed events by Hebrew date.
 			byDate := map[string][]string{}
 			var order []string
-			for _, ev := range holiday.Times(o, p, op, dayFn) {
+			for _, ev := range holiday.Times(o, p, op) {
 				k := ev.Date.String()
 				if _, seen := byDate[k]; !seen {
 					order = append(order, k)
