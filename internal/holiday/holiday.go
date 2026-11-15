@@ -5,6 +5,7 @@
 package holiday
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
@@ -24,6 +25,18 @@ const (
 	Modern                     // modern Israeli days etc.
 )
 
+// TimeRule selects how an observance's start/end halachic times are
+// computed by Times.
+type TimeRule string
+
+const (
+	TimeRuleYomTov    TimeRule = "yomtov"     // candle erev shkiah-offset; ends tzeit
+	TimeRuleFastMinor TimeRule = "fast-minor" // alos 16.1 -> tzeit 7.083
+	TimeRuleFastMajor TimeRule = "fast-major" // shkiah eve -> tzeit (Yom Kippur style)
+	TimeRuleMinor     TimeRule = "minor"      // informational, no halachic day boundary
+	TimeRuleChanukah  TimeRule = "chanukah"   // candles at nightfall each evening
+)
+
 // Observance is one calendar observance within a Hebrew year.
 type Observance struct {
 	Name         string
@@ -33,12 +46,7 @@ type Observance struct {
 	DiasporaOnly bool          // only listed when diaspora=true
 	IsraelOnly   bool
 	// TimeRule selects how start/end times are computed:
-	//  "yomtov"      : candle erev shkiah-offset; ends tzeit of last day
-	//  "fast-minor"  : alos 16.1 -> tzeit 7.083
-	//  "fast-major"  : shkiah eve -> tzeit (Tisha B'Av/Yom Kippur style)
-	//  "minor"       : informational, no halachic day boundary
-	//  "chanukah"    : candles at nightfall each evening
-	TimeRule string
+	TimeRule TimeRule
 }
 
 func d(y, m, day int) hebrew.Date { return hebrew.Date{Year: y, Month: m, Day: day} }
@@ -78,7 +86,7 @@ func fastDate(y, m, day int, moveEarly bool) hebrew.Date {
 // one-vs-two-day Yom Tov rules.
 func Days(y int, diaspora bool) []Observance {
 	var out []Observance
-	add := func(name, heb string, k Kind, dates []hebrew.Date, rule string) {
+	add := func(name, heb string, k Kind, dates []hebrew.Date, rule TimeRule) {
 		out = append(out, Observance{Name: name, Hebrew: heb, Kind: k, Dates: dates, TimeRule: rule})
 	}
 
@@ -90,9 +98,9 @@ func Days(y int, diaspora bool) []Observance {
 	add("Yom Kippur", "יום כיפור", Fast, in(y, 7, []int{10}), "fast-major")
 	// Sukkot 15-21 Tishri everywhere (15 = YT I, 16-21 = chol hamoed).
 	for i, dd := range []int{15, 16, 17, 18, 19, 20, 21} {
-		name, kind, rule := "Chol Hamoed Sukkot", MinorFestival, "minor"
+		name, kind, rule := "Chol Hamoed Sukkot", MinorFestival, TimeRuleMinor
 		if i == 0 {
-			name, kind, rule = "Sukkot I", YomTov, "yomtov"
+			name, kind, rule = "Sukkot I", YomTov, TimeRuleYomTov
 		}
 		add(name, "סוכות", kind, []hebrew.Date{d(y, 7, dd)}, rule)
 	}
@@ -142,11 +150,11 @@ func Days(y int, diaspora bool) []Observance {
 	for i, dd := range pesachDays {
 		kind := MinorFestival
 		name := "Chol Hamoed Pesach"
-		rule := "minor"
+		rule := TimeRuleMinor
 		if i == 0 {
-			kind, name, rule = YomTov, "Pesach I", "yomtov"
+			kind, name, rule = YomTov, "Pesach I", TimeRuleYomTov
 		} else if i == len(pesachDays)-1 {
-			kind, name, rule = YomTov, "Pesach VII", "yomtov"
+			kind, name, rule = YomTov, "Pesach VII", TimeRuleYomTov
 		}
 		add(name, "פסח", kind, []hebrew.Date{d(y, 1, dd)}, rule)
 	}
@@ -301,7 +309,7 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 	}
 
 	switch o.TimeRule {
-	case "yomtov":
+	case TimeRuleYomTov:
 		for _, hd := range o.Dates {
 			day := dayFn(hd)
 			// Candle lighting erev: previous day's shkiah - offset.
@@ -320,7 +328,7 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 				add("tzeit (end of YT)", t, true, hd)
 			}
 		}
-	case "fast-minor":
+	case TimeRuleFastMinor:
 		for _, hd := range o.Dates {
 			day := dayFn(hd)
 			if t, ok := day.Alos(16.1); ok {
@@ -330,7 +338,7 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 				ev = append(ev, TimedEvent{"end (tzeit 7.083)", t, hd})
 			}
 		}
-	case "fast-major":
+	case TimeRuleFastMajor:
 		for _, hd := range o.Dates {
 			day := dayFn(hd)
 			// Fast begins previous evening at shkiah.
@@ -344,27 +352,13 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 				ev = append(ev, TimedEvent{"end (tzeit)", t, hd})
 			}
 		}
-	case "chanukah":
+	case TimeRuleChanukah:
 		for i, hd := range o.Dates {
 			day := dayFn(hd)
 			if _, ss, ok := day.SunTimes(); ok {
-				ev = append(ev, TimedEvent{"candle-lighting night " + itoa(i+1), ss.Add(-18 * time.Minute), hd})
+				ev = append(ev, TimedEvent{"candle-lighting night " + strconv.Itoa(i+1), ss.Add(-18 * time.Minute), hd})
 			}
 		}
 	}
 	return ev
-}
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var b [8]byte
-	i := len(b)
-	for n > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(b[i:])
 }

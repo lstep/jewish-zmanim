@@ -1,6 +1,7 @@
 package holiday
 
 import (
+	"strconv"
 	"testing"
 	"time"
 
@@ -115,7 +116,7 @@ func TestTimes(t *testing.T) {
 		at   time.Time
 		date hebrew.Date
 	}
-	check := func(o Observance, wants []want) {
+	check := func(o Observance, wants []want) []TimedEvent {
 		t.Helper()
 		ev := Times(o, p, op)
 		if len(ev) != len(wants) {
@@ -127,39 +128,54 @@ func TestTimes(t *testing.T) {
 					o.Name, i, ev[i], w.name, w.at, w.date)
 			}
 		}
+		return ev
+	}
+	// golden pins absolute civil times (Jerusalem, gra) so date-boundary
+	// mistakes cannot hide behind the shared helpers above.
+	golden := func(ev []TimedEvent, idx int, civilHHMM string) {
+		t.Helper()
+		if got := ev[idx].At.Format("2006-01-02 15:04"); got != civilHHMM {
+			t.Errorf("event %d civil time = %s, want %s", idx, got, civilHHMM)
+		}
 	}
 
 	// Yom Tov: candle = eve shkiah - 40min (Jerusalem custom), end = tzeit.
-	hd := hebrew.Date{Year: 5784, Month: 1, Day: 15} // 15 Nisan
+	hd := hebrew.Date{Year: 5784, Month: 1, Day: 15} // 15 Nisan = Apr 23 2024
 	eve := eveOf(hd)
 	ssEve := sun(eve)
 	tz, _ := dayOf(hd).Tzeit(op.TzeitDeg)
-	check(Observance{Name: "Pesach I", Kind: YomTov, TimeRule: "yomtov", Dates: []hebrew.Date{hd}},
+	evs := check(Observance{Name: "Pesach I", Kind: YomTov, TimeRule: TimeRuleYomTov, Dates: []hebrew.Date{hd}},
 		[]want{
 			{"candle-lighting", ssEve.Add(-40 * time.Minute), hd},
 			{"tzeit (end of YT)", tz, hd},
 		})
+	golden(evs, 0, "2024-04-22 18:31")
+	golden(evs, 1, "2024-04-23 19:50")
 
 	// Fast-major: start = eve shkiah, end = tzeit.
-	hd = hebrew.Date{Year: 5784, Month: 7, Day: 3} // 3 Tishri, Tzom Gedaliah
+	hd = hebrew.Date{Year: 5784, Month: 7, Day: 10} // 10 Tishri, Yom Kippur
 	eve = eveOf(hd)
 	ssEve = sun(eve)
 	tz, _ = dayOf(hd).Tzeit(op.TzeitDeg)
-	check(Observance{Name: "Tzom Gedaliah", Kind: Fast, TimeRule: "fast-major", Dates: []hebrew.Date{hd}},
+	evs = check(Observance{Name: "Yom Kippur", Kind: Fast, TimeRule: TimeRuleFastMajor, Dates: []hebrew.Date{hd}},
 		[]want{
 			{"start (shkiah eve)", ssEve, hd},
 			{"end (tzeit)", tz, hd},
 		})
+	golden(evs, 0, "2023-09-24 18:36")
+	golden(evs, 1, "2023-09-25 19:10")
 
 	// Fast-minor: alos 16.1 -> tzeit 7.083, both on the fast day.
-	hd = hebrew.Date{Year: 5784, Month: 4, Day: 17} // 17 Tammuz
+	hd = hebrew.Date{Year: 5784, Month: 4, Day: 17} // 17 Tammuz = Jul 23 2024
 	alos, _ := dayOf(hd).Alos(16.1)
 	tz, _ = dayOf(hd).Tzeit(7.083)
-	check(Observance{Name: "Tzom Tammuz", Kind: Fast, TimeRule: "fast-minor", Dates: []hebrew.Date{hd}},
+	evs = check(Observance{Name: "17 Tammuz", Kind: Fast, TimeRule: TimeRuleFastMinor, Dates: []hebrew.Date{hd}},
 		[]want{
 			{"start (alos 16.1)", alos, hd},
 			{"end (tzeit 7.083)", tz, hd},
 		})
+	golden(evs, 0, "2024-07-23 04:24")
+	golden(evs, 1, "2024-07-23 20:15")
 
 	// Chanukah: candle each evening = that day's shkiah - 18min.
 	var dates []hebrew.Date
@@ -168,7 +184,8 @@ func TestTimes(t *testing.T) {
 	for i := 0; i < 8; i++ {
 		h := hebrew.FromAbsolute(abs0 + i)
 		dates = append(dates, h)
-		wants = append(wants, want{"candle-lighting night " + itoa(i+1), sun(h).Add(-18 * time.Minute), h})
+		wants = append(wants, want{"candle-lighting night " + strconv.Itoa(i+1), sun(h).Add(-18 * time.Minute), h})
 	}
-	check(Observance{Name: "Chanukah", Kind: MinorFestival, TimeRule: "chanukah", Dates: dates}, wants)
+	evs = check(Observance{Name: "Chanukah", Kind: MinorFestival, TimeRule: TimeRuleChanukah, Dates: dates}, wants)
+	golden(evs, 0, "2023-12-08 16:17")
 }
