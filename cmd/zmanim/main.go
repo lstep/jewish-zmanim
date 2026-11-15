@@ -685,16 +685,6 @@ func cmdLearning(args []string) error {
 		}
 	}
 	readings := learning.ForDateIL(t, *israel)
-	dyf := observance.DafYomiFor(t)
-	readings = append(readings, learning.Reading{
-		Cycle: "daf-yomi", Name: "Daf Yomi",
-		Details: fmt.Sprintf("%s %d (cycle %d)", dyf.Tractate, dyf.Daf, dyf.Cycle),
-	})
-	dw := observance.DafWeeklyFor(t)
-	readings = append(readings, learning.Reading{
-		Cycle: "daf-weekly", Name: "Daf-a-Week",
-		Details: fmt.Sprintf("%s %d", dw.Tractate, dw.Daf),
-	})
 	if *cycle != "" {
 		filtered := readings[:0]
 		for _, r := range readings {

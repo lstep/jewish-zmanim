@@ -310,7 +310,9 @@ the rest as future work.
 
 Status: all implemented — 21 cycle IDs in `internal/learning` (see
 `docs/observances.md`); Tanakh Yomi and Dirshu Daf HaYomi B'Halacha added
-beyond the original oracle list.
+beyond the original oracle list. `/api/dailylearning` is covered by both
+the recorded fixtures (`TestLearningCyclesGolden`) and a live re-fetch
+(`TestLiveTorahCalcLearning`, `-tags=live`) for the same three dates.
 
 ### 4.4 Birkat Hachama
 

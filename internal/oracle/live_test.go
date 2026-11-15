@@ -75,6 +75,23 @@ func TestLiveHebcalNYC(t *testing.T) {
 	compareMethods(t, f, d)
 }
 
+// TestLiveTorahCalcLearning re-fetches /api/dailylearning for the same
+// dates as the recorded fixtures and re-runs the golden comparison.
+func TestLiveTorahCalcLearning(t *testing.T) {
+	for _, date := range []string{"2024-04-23", "2024-05-11", "2026-11-14"} {
+		b := fetch(t, "https://www.torahcalc.com/api/dailylearning?date="+date)
+		var fx torahCalcLearning
+		if err := json.Unmarshal(b, &fx); err != nil {
+			t.Fatalf("%s: %v", date, err)
+		}
+		tm, err := time.Parse("2006-01-02", date)
+		if err != nil {
+			t.Fatal(err)
+		}
+		checkLearningOracle(t, tm, &fx)
+	}
+}
+
 func TestLiveShasDafYomi(t *testing.T) {
 	b := fetch(t, "https://www.shas.org/daf-yomi-api/?date=2026-11-13")
 	var f struct {

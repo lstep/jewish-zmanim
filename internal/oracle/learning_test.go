@@ -48,63 +48,70 @@ func TestLearningCyclesGolden(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		checks := map[string]string{}
-		for _, r := range learning.ForDate(tm) {
-			checks[r.Cycle] = r.Details
-		}
-		dy := observance.DafYomiFor(tm)
-		checks["daf-yomi"] = dy.Tractate + " " + itoa(dy.Daf)
-		dw := observance.DafWeeklyFor(tm)
-		checks["daf-weekly"] = dw.Tractate + " " + itoa(dw.Daf)
+		checkLearningOracle(t, tm, &fx)
+	}
+}
 
-		// Per-cycle normalizers applied to both our output and the oracle
-		// name, producing a canonical comparison form.
-		norms := map[string]func(string) string{
-			"daf-yomi":        normTractateDaf,
-			"daf-weekly":      normTractateDaf,
-			"mishna-yomi":     normLearning,
-			"perek-yomi":      normLearning,
-			"nach-yomi":       normLearning,
-			"daily-psalms":    normLearning,
-			"rambam-1ch":      normLearning,
-			"rambam-3ch":      normRambam3Got,
-			"sefer-hamitzvot": normShmGot,
-			"kitzur":          normKitzurGot,
-			"pirkei-avot":     normPirkeiGot,
+// checkLearningOracle compares our daily readings for tm against a
+// TorahCalc /api/dailylearning payload — recorded fixture or live fetch.
+func checkLearningOracle(t *testing.T, tm time.Time, fx *torahCalcLearning) {
+	date := tm.Format("2006-01-02")
+	checks := map[string]string{}
+	for _, r := range learning.ForDate(tm) {
+		checks[r.Cycle] = r.Details
+	}
+
+	// Per-cycle normalizers applied to both our output and the oracle
+	// name, producing a canonical comparison form.
+	norms := map[string]func(string) string{
+		"daf-yomi":        normTractateDaf,
+		"daf-weekly":      normTractateDaf,
+		"mishna-yomi":     normLearning,
+		"perek-yomi":      normLearning,
+		"nach-yomi":       normLearning,
+		"daily-psalms":    normLearning,
+		"rambam-1ch":      normLearning,
+		"rambam-3ch":      normRambam3Got,
+		"sefer-hamitzvot": normShmGot,
+		"kitzur":          normKitzurGot,
+		"pirkei-avot":     normPirkeiGot,
+	}
+	wantRaw := map[string]string{
+		"daf-yomi":        fx.name("dafYomi"),
+		"daf-weekly":      fx.name("dafWeekly"),
+		"mishna-yomi":     fx.name("mishnaYomi"),
+		"perek-yomi":      fx.name("perekYomi"),
+		"nach-yomi":       fx.name("nachYomi"),
+		"daily-psalms":    fx.name("dailyPsalms"),
+		"rambam-1ch":      fx.name("dailyRambam"),
+		"rambam-3ch":      fx.name("dailyRambam3"),
+		"sefer-hamitzvot": fx.name("dailySeferHamitzvos"),
+		"kitzur":          fx.name("kitzurShulchanAruchYomi"),
+		"pirkei-avot":     fx.name("pirkeiAvot"),
+	}
+	for cycle, w := range wantRaw {
+		if w == "" {
+			continue // oracle has no reading this day
 		}
-		wantRaw := map[string]string{
-			"daf-yomi":        fx.name("dafYomi"),
-			"daf-weekly":      fx.name("dafWeekly"),
-			"mishna-yomi":     fx.name("mishnaYomi"),
-			"perek-yomi":      fx.name("perekYomi"),
-			"nach-yomi":       fx.name("nachYomi"),
-			"daily-psalms":    fx.name("dailyPsalms"),
-			"rambam-1ch":      fx.name("dailyRambam"),
-			"rambam-3ch":      fx.name("dailyRambam3"),
-			"sefer-hamitzvot": fx.name("dailySeferHamitzvos"),
-			"kitzur":          fx.name("kitzurShulchanAruchYomi"),
-			"pirkei-avot":     fx.name("pirkeiAvot"),
-		}
-		for cycle, w := range wantRaw {
-			if w == "" {
-				continue // oracle has no reading this day
-			}
-			n := norms[cycle]
-			got := n(checks[cycle])
-			ww := n(w)
-			if got != ww {
-				t.Errorf("%s %s = %q, want %q", date, cycle, checks[cycle], w)
-			}
+		n := norms[cycle]
+		got := n(checks[cycle])
+		ww := n(w)
+		if got != ww {
+			t.Errorf("%s %s = %q, want %q", date, cycle, checks[cycle], w)
 		}
 	}
 }
 
 // normTractateDaf normalizes "Baba Metzia 55"/"Bechorot 57" to our
-// "Bava Metzia 55"/"Bekhorot 57".
+// "Bava Metzia 55"/"Bekhorot 57", and strips the " (cycle N)" suffix our
+// daf-yomi details carry but the oracle name does not.
 func normTractateDaf(s string) string {
 	s = strings.ToLower(s)
 	s = strings.ReplaceAll(s, "baba ", "bava ")
 	s = strings.ReplaceAll(s, "bechorot", "bekhorot")
+	if i := strings.Index(s, " ("); i >= 0 {
+		s = s[:i]
+	}
 	return strings.TrimSpace(s)
 }
 
@@ -225,18 +232,4 @@ func TestHachamaGolden(t *testing.T) {
 	if !ok || g.Format("2006-01-02") != fx.Data.GregorianDate.Date {
 		t.Fatalf("HachamaGregorian = %v ok=%v, want %s", g, ok, fx.Data.GregorianDate.Date)
 	}
-}
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	var b [12]byte
-	i := len(b)
-	for n > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(b[i:])
 }
