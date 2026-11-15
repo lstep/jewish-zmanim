@@ -33,6 +33,25 @@ func TestSplitArgsBoolDoesNotEatPositional(t *testing.T) {
 	}
 }
 
+func TestSplitArgsDashDash(t *testing.T) {
+	fs := testFlagSet()
+	flags, pos := splitArgs([]string{"--json", "--", "--notaflag", "pos"}, fs)
+	if !reflect.DeepEqual(flags, []string{"--json"}) {
+		t.Fatalf("flags=%v", flags)
+	}
+	if !reflect.DeepEqual(pos, []string{"--notaflag", "pos"}) {
+		t.Fatalf("pos=%v", pos)
+	}
+}
+
+func TestSplitArgsLoneDashIsPositional(t *testing.T) {
+	fs := testFlagSet()
+	_, pos := splitArgs([]string{"-", "x"}, fs)
+	if !reflect.DeepEqual(pos, []string{"-", "x"}) {
+		t.Fatalf("pos=%v", pos)
+	}
+}
+
 func TestSplitArgsUnknownFlagTreatedAsValued(t *testing.T) {
 	// A flag not registered on fs is assumed to take a value (conservative:
 	// it may consume the next arg). Registered bool flags never do.
