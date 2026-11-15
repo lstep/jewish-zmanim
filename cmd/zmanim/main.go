@@ -428,7 +428,11 @@ func cmdHolidays(args []string) error {
 		if err != nil {
 			return err
 		}
-		op, _ = zmanim.OpinionByID(*opinion)
+		var ok bool
+		op, ok = zmanim.OpinionByID(*opinion)
+		if !ok {
+			return fmt.Errorf("unknown opinion %q (see zmanim methods)", *opinion)
+		}
 	}
 
 	type row struct {
@@ -446,21 +450,25 @@ func cmdHolidays(args []string) error {
 	rows := []row{}
 	for _, o := range obs {
 		if *times {
-			// Group timed events by Hebrew date.
-			byDate := map[string][]string{}
-			var order []string
-			for _, ev := range holiday.Times(o, p, op) {
-				k := ev.Date.String()
-				if _, seen := byDate[k]; !seen {
-					order = append(order, k)
+			evs := holiday.Times(o, p, op)
+			if len(evs) > 0 {
+				// Group timed events by Hebrew date.
+				byDate := map[string][]string{}
+				var order []string
+				for _, ev := range evs {
+					k := ev.Date.String()
+					if _, seen := byDate[k]; !seen {
+						order = append(order, k)
+					}
+					byDate[k] = append(byDate[k], ev.Name+"="+ev.At.Format("15:04"))
 				}
-				byDate[k] = append(byDate[k], ev.Name+"="+ev.At.Format("15:04"))
+				for _, k := range order {
+					rows = append(rows, row{Date: k, Name: o.Name, Hebrew: o.Hebrew,
+						Kind: kindName[o.Kind], Times: byDate[k]})
+				}
+				continue
 			}
-			for _, k := range order {
-				rows = append(rows, row{Date: k, Name: o.Name, Hebrew: o.Hebrew,
-					Kind: kindName[o.Kind], Times: byDate[k]})
-			}
-			continue
+			// No halachic times for this observance: list its dates plainly.
 		}
 		for _, hd := range o.Dates {
 			rows = append(rows, row{Date: hd.String(), Name: o.Name, Hebrew: o.Hebrew, Kind: kindName[o.Kind]})
