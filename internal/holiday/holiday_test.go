@@ -203,6 +203,26 @@ func TestTimes(t *testing.T) {
 			{"tzeit (end of YT)", tz, hd},
 		})
 	golden(evs, 0, "2024-06-12 20:26")
+
+	// Rosh Hashanah (one observance, Dates {1,2} Tishri): day 1 candle
+	// is the regular erev offset; day 2 candle follows day 1's tzeit
+	// (Yom Tov sheni cannot be prepared on day 1 — RESEARCH.md §2.4).
+	rh1 := hebrew.Date{Year: 5784, Month: 7, Day: 1}
+	rh2 := hebrew.Date{Year: 5784, Month: 7, Day: 2}
+	eve = eveOf(rh1)
+	ssEve = sun(eve)
+	tz1, _ := dayOf(rh1).Tzeit(op.TzeitDeg)
+	tz2, _ := dayOf(rh2).Tzeit(op.TzeitDeg)
+	evs = check(Observance{Name: "Rosh Hashanah", Kind: YomTov, TimeRule: TimeRuleYomTov,
+		Dates: []hebrew.Date{rh1, rh2}},
+		[]want{
+			{"candle-lighting", ssEve.Add(-40 * time.Minute), rh1},
+			{"tzeit (end of YT)", tz1, rh1},
+			{"candle-lighting", tz1, rh2}, // day-2 candle = day-1 tzeit
+			{"tzeit (end of YT)", tz2, rh2},
+		})
+	golden(evs, 0, "2023-09-15 18:08")
+	golden(evs, 2, "2023-09-16 19:23")
 }
 
 func TestEveIsYomTovFlags(t *testing.T) {
