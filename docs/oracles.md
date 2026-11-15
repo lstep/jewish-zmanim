@@ -1,7 +1,10 @@
 # Oracle Sources (live validation)
 
 Independent public APIs used to validate this implementation. Live tests
-are opt-in (-tags=live or ZMANIM_LIVE=1) and respect rate limits.
+are opt-in (-tags=live or ZMANIM_LIVE=1, run weekly in CI) and respect
+rate limits. Automated live coverage currently exists for Hebcal zmanim,
+Shas.org Daf Yomi, and TorahCalc /api/dailylearning; the other sources
+below are manual spot-checks or fixture-only oracles.
 
 | Source | Endpoints | Covers |
 |---|---|---|
