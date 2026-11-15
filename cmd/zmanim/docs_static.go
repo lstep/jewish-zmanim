@@ -258,6 +258,7 @@ const cliDoc = `# CLI Reference
 | yahrzeit | Yahrzeit dates for a Hebrew date |
 | learning | Daily-learning cycles for a date (--cycle to filter) |
 | hachama | Birkat HaChama for a Hebrew year (--next default) |
+| cities | Search the built-in city database (name, country, coords, tz) |
 | methods | List all zmanim method IDs |
 | explain <id> | Full documentation for one method |
 | docs | Regenerate docs/ from the registry |
@@ -265,9 +266,10 @@ const cliDoc = `# CLI Reference
 
 ## Common flags
 
---lat, --lon, --elev, --tz (IANA, embedded tzdata), --json,
---opinion (gra|mga-72|mga|ahavat-shalom|ateret-torah), --methods/--only
-to select method IDs.
+--lat, --lon, --elev, --tz (IANA, embedded tzdata), --city (name lookup,
+e.g. "Paris" or "Paris, FR"; explicit --lat/--lon/--tz override it),
+--json, --opinion (gra|mga-72|mga|ahavat-shalom|ateret-torah),
+--methods/--only to select method IDs.
 
 Flags may appear before or after positional arguments. Dates accept
 YYYY-MM-DD or 'D Month YYYY' Hebrew forms.
