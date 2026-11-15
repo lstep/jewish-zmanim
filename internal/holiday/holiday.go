@@ -47,10 +47,11 @@ type Observance struct {
 	IsraelOnly   bool
 	// TimeRule selects how start/end times are computed:
 	TimeRule TimeRule
-	// EveIsYomTov marks second-day Yom Tov whose erev is itself Yom Tov
-	// (diaspora Shavuot II, Simchat Torah): candle lighting follows the
-	// prior day's tzeit rather than the regular erev shkiah offset.
-	// Rosh Hashanah is exempt (yoma arichta keeps the regular time).
+	// EveIsYomTov marks a second-day Yom Tov whose erev is itself Yom Tov
+	// in a *different* observance (diaspora Shavuot II, Simchat Torah):
+	// candle lighting follows the prior day's tzeit rather than the
+	// regular erev shkiah offset. Consecutive Yom Tov days inside one
+	// observance (Rosh Hashanah) are detected from Dates directly.
 	EveIsYomTov bool
 }
 
@@ -301,13 +302,21 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 
 	switch o.TimeRule {
 	case TimeRuleYomTov:
+		// Absolute days that are themselves Yom Tov in this observance;
+		// a date whose erev is one of them is a second-day Yom Tov.
+		ytSet := map[int]bool{}
+		for _, hd := range o.Dates {
+			if a, ok := hebrew.ToAbsolute(hd); ok {
+				ytSet[a] = true
+			}
+		}
 		for _, hd := range o.Dates {
 			day := dayFn(hd)
 			// Candle lighting erev: previous day's shkiah - offset.
 			abs, _ := hebrew.ToAbsolute(hd)
 			eve := hebrew.FromAbsolute(abs - 1)
 			eveDay := dayFn(eve)
-			if o.EveIsYomTov {
+			if o.EveIsYomTov || ytSet[abs-1] {
 				// Erev is itself Yom Tov: candles once day 1 has ended.
 				if t, ok := eveDay.Tzeit(opinion.TzeitDeg); ok {
 					add("candle-lighting", t, true, hd)
