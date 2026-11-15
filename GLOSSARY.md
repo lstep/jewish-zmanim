@@ -19,6 +19,5 @@ _Avoid_: tractate (one schedule a cycle may follow), course
 
 **Reading**:
 One cycle's result for a single date: which section, chapter, or page is
-studied. A `Reading` pairs a cycle ID and name with a human-readable
-details string.
+studied, stated precisely enough to identify the passage.
 _Avoid_: entry, result, lesson

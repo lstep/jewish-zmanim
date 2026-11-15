@@ -10,7 +10,7 @@ below are manual spot-checks or fixture-only oracles.
 |---|---|---|
 | Hebcal | /zmanim, /hebcal, /shabbat, /converter, /leyning, /yahrzeit | zmanim (all opinions), holidays, parsha, conversions; sec=1 precision; i=on for Israel |
 | Am Hazak | /api/zmanim, /api/shabbat-times, /api/city-search | zmanim, shabbat times |
-| TorahCalc | /api/zmanim, /api/dailylearning, /api/dateconverter, /api/hachama | zmanim, 12 daily-learning cycles, Birkat HaChama |
+| TorahCalc | /api/zmanim, /api/dailylearning, /api/dateconverter, /api/hachama | zmanim, 16 daily-learning cycles, Birkat HaChama |
 | OU | getCalendarData.php | zmanim |
 | sunrise-sunset.org | /v2 | independent solar engine check |
 | zmanapi.com | REST | zmanim incl. yom-tov day logic |

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
 
 	"github.com/lstep/jewish-zmanim/internal/hebrew"
 	"github.com/lstep/jewish-zmanim/internal/learning"
@@ -38,6 +39,26 @@ func normLearning(s string) string {
 	return strings.TrimSpace(s)
 }
 
+// normYerushalmi drops TorahCalc's "Yerushalmi " display prefix, which
+// our details strings omit.
+func normYerushalmi(s string) string {
+	return strings.TrimPrefix(normLearning(s), "yerushalmi ")
+}
+
+// normArukh is punctuation-insensitive: the oracle writes "373:4-374:7",
+// we write "373.4-374.7".
+func normArukh(s string) string {
+	var b strings.Builder
+	for _, r := range normLearning(s) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte(' ')
+		}
+	}
+	return strings.Join(strings.Fields(b.String()), " ")
+}
+
 func TestLearningCyclesGolden(t *testing.T) {
 	for _, date := range []string{"2024-04-23", "2024-05-11", "2026-11-14"} {
 		var fx torahCalcLearning
@@ -64,30 +85,40 @@ func checkLearningOracle(t *testing.T, tm time.Time, fx *torahCalcLearning) {
 	// Per-cycle normalizers applied to both our output and the oracle
 	// name, producing a canonical comparison form.
 	norms := map[string]func(string) string{
-		"daf-yomi":        normTractateDaf,
-		"daf-weekly":      normTractateDaf,
-		"mishna-yomi":     normLearning,
-		"perek-yomi":      normLearning,
-		"nach-yomi":       normLearning,
-		"daily-psalms":    normLearning,
-		"rambam-1ch":      normLearning,
-		"rambam-3ch":      normRambam3Got,
-		"sefer-hamitzvot": normShmGot,
-		"kitzur":          normKitzurGot,
-		"pirkei-avot":     normPirkeiGot,
+		"daf-yomi":                 normTractateDaf,
+		"daf-weekly":               normTractateDaf,
+		"mishna-yomi":              normLearning,
+		"perek-yomi":               normLearning,
+		"nach-yomi":                normLearning,
+		"daily-psalms":             normLearning,
+		"rambam-1ch":               normLearning,
+		"rambam-3ch":               normRambam3Got,
+		"sefer-hamitzvot":          normShmGot,
+		"kitzur":                   normKitzurGot,
+		"pirkei-avot":              normPirkeiGot,
+		"yerushalmi-vilna":         normYerushalmi,
+		"yerushalmi-schottenstein": normYerushalmi,
+		"shemirat-lashon":          normLearning,
+		"chofetz-chaim":            normLearning,
+		"arukh-shulchan":           normArukh,
 	}
 	wantRaw := map[string]string{
-		"daf-yomi":        fx.name("dafYomi"),
-		"daf-weekly":      fx.name("dafWeekly"),
-		"mishna-yomi":     fx.name("mishnaYomi"),
-		"perek-yomi":      fx.name("perekYomi"),
-		"nach-yomi":       fx.name("nachYomi"),
-		"daily-psalms":    fx.name("dailyPsalms"),
-		"rambam-1ch":      fx.name("dailyRambam"),
-		"rambam-3ch":      fx.name("dailyRambam3"),
-		"sefer-hamitzvot": fx.name("dailySeferHamitzvos"),
-		"kitzur":          fx.name("kitzurShulchanAruchYomi"),
-		"pirkei-avot":     fx.name("pirkeiAvot"),
+		"daf-yomi":                 fx.name("dafYomi"),
+		"daf-weekly":               fx.name("dafWeekly"),
+		"mishna-yomi":              fx.name("mishnaYomi"),
+		"perek-yomi":               fx.name("perekYomi"),
+		"nach-yomi":                fx.name("nachYomi"),
+		"daily-psalms":             fx.name("dailyPsalms"),
+		"rambam-1ch":               fx.name("dailyRambam"),
+		"rambam-3ch":               fx.name("dailyRambam3"),
+		"sefer-hamitzvot":          fx.name("dailySeferHamitzvos"),
+		"kitzur":                   fx.name("kitzurShulchanAruchYomi"),
+		"pirkei-avot":              fx.name("pirkeiAvot"),
+		"yerushalmi-vilna":         fx.name("yerushalmiYomiVilna"),
+		"yerushalmi-schottenstein": fx.name("yerushalmiYomiSchottenstein"),
+		"shemirat-lashon":          fx.name("shemiratHaLashon"),
+		"chofetz-chaim":            fx.name("chofetzChaim"),
+		"arukh-shulchan":           fx.name("arukhHaShulchanYomi"),
 	}
 	for cycle, w := range wantRaw {
 		if w == "" {
