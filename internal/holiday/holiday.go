@@ -91,11 +91,11 @@ func Days(y int, diaspora bool) []Observance {
 	}
 
 	// --- Tishri ---
-	add("Rosh Hashanah", "ראש השנה", YomTov, in(y, 7, []int{1, 2}), "yomtov")
+	add("Rosh Hashanah", "ראש השנה", YomTov, in(y, 7, []int{1, 2}), TimeRuleYomTov)
 	// Fast of Gedaliah 3 Tishri (not Shabbat).
-	add("Fast of Gedaliah", "צום גדליה", Fast, []hebrew.Date{fastDate(y, 7, 3, false)}, "fast-minor")
+	add("Fast of Gedaliah", "צום גדליה", Fast, []hebrew.Date{fastDate(y, 7, 3, false)}, TimeRuleFastMinor)
 	// Yom Kippur 10 Tishri.
-	add("Yom Kippur", "יום כיפור", Fast, in(y, 7, []int{10}), "fast-major")
+	add("Yom Kippur", "יום כיפור", Fast, in(y, 7, []int{10}), TimeRuleFastMajor)
 	// Sukkot 15-21 Tishri everywhere (15 = YT I, 16-21 = chol hamoed).
 	for i, dd := range []int{15, 16, 17, 18, 19, 20, 21} {
 		name, kind, rule := "Chol Hamoed Sukkot", MinorFestival, TimeRuleMinor
@@ -106,16 +106,16 @@ func Days(y int, diaspora bool) []Observance {
 	}
 	// Shemini Atzeret 22 Tishri (YT everywhere; Simchat Torah same day
 	// in Israel, next day 23 in diaspora).
-	add("Shemini Atzeret", "שמיני עצרת", YomTov, in(y, 7, []int{22}), "yomtov")
+	add("Shemini Atzeret", "שמיני עצרת", YomTov, in(y, 7, []int{22}), TimeRuleYomTov)
 	if diaspora {
-		add("Simchat Torah", "שמחת תורה", YomTov, in(y, 7, []int{23}), "yomtov")
+		add("Simchat Torah", "שמחת תורה", YomTov, in(y, 7, []int{23}), TimeRuleYomTov)
 	} else {
 		// Israel: Simchat Torah is combined with Shemini Atzeret on 22.
 		out[len(out)-1].Name = "Shemini Atzeret / Simchat Torah"
 		out[len(out)-1].Hebrew = "שמיני עצרת / שמחת תורה"
 	}
 	// Hoshana Rabbah 21 Tishri.
-	add("Hoshana Rabbah", "הושענא רבה", MinorFestival, in(y, 7, []int{21}), "minor")
+	add("Hoshana Rabbah", "הושענא רבה", MinorFestival, in(y, 7, []int{21}), TimeRuleMinor)
 
 	// --- Cheshvan/Kislev/Tevet ---
 	// Chanukah 25 Kislev + 7 (may extend into Tevet).
@@ -124,21 +124,21 @@ func Days(y int, diaspora bool) []Observance {
 		abs, _ := hebrew.ToAbsolute(d(y, 9, 25))
 		chanukah = append(chanukah, hebrew.FromAbsolute(abs+i))
 	}
-	add("Chanukah", "חנוכה", MinorFestival, chanukah, "chanukah")
+	add("Chanukah", "חנוכה", MinorFestival, chanukah, TimeRuleChanukah)
 	// Asara B'Tevet 10 Tevet (not Shabbat).
-	add("Asara B'Tevet", "עשרה בטבת", Fast, []hebrew.Date{fastDate(y, 10, 10, false)}, "fast-minor")
+	add("Asara B'Tevet", "עשרה בטבת", Fast, []hebrew.Date{fastDate(y, 10, 10, false)}, TimeRuleFastMinor)
 
 	// --- Shvat ---
-	add("Tu BiShvat", "ט״ו בשבט", MinorFestival, in(y, 11, []int{15}), "minor")
+	add("Tu BiShvat", "ט״ו בשבט", MinorFestival, in(y, 11, []int{15}), TimeRuleMinor)
 
 	// --- Adar (leap: Adar II=13) ---
 	adar := 12
 	if hebrew.IsLeap(y) {
 		adar = 13
 	}
-	add("Ta'anit Esther", "תענית אסתר", Fast, []hebrew.Date{fastDate(y, adar, 13, true)}, "fast-minor")
-	add("Purim", "פורים", MinorFestival, in(y, adar, []int{14}), "minor")
-	add("Shushan Purim", "שושן פורים", MinorFestival, in(y, adar, []int{15}), "minor")
+	add("Ta'anit Esther", "תענית אסתר", Fast, []hebrew.Date{fastDate(y, adar, 13, true)}, TimeRuleFastMinor)
+	add("Purim", "פורים", MinorFestival, in(y, adar, []int{14}), TimeRuleMinor)
+	add("Shushan Purim", "שושן פורים", MinorFestival, in(y, adar, []int{15}), TimeRuleMinor)
 
 	// --- Nisan ---
 	// Pesach: Israel 15-21 Nisan (YT 15, chol 16-20, YT 21);
@@ -160,8 +160,8 @@ func Days(y int, diaspora bool) []Observance {
 	}
 
 	// --- Iyar ---
-	add("Pesach Sheni", "פסח שני", MinorFestival, in(y, 2, []int{14}), "minor")
-	add("Lag BaOmer", "ל״ג בעומר", MinorFestival, in(y, 2, []int{18}), "minor")
+	add("Pesach Sheni", "פסח שני", MinorFestival, in(y, 2, []int{14}), TimeRuleMinor)
+	add("Lag BaOmer", "ל״ג בעומר", MinorFestival, in(y, 2, []int{18}), TimeRuleMinor)
 
 	// --- Sivan ---
 	shavuotDays := []int{6}
@@ -173,23 +173,23 @@ func Days(y int, diaspora bool) []Observance {
 		if i > 0 {
 			name = "Shavuot II"
 		}
-		add(name, "שבועות", YomTov, []hebrew.Date{d(y, 3, dd)}, "yomtov")
+		add(name, "שבועות", YomTov, []hebrew.Date{d(y, 3, dd)}, TimeRuleYomTov)
 	}
 
 	// --- Tammuz/Av ---
 	// 17 Tammuz fast (not Shabbat).
-	add("17 Tammuz", "י״ז בתמוז", Fast, []hebrew.Date{fastDate(y, 4, 17, false)}, "fast-minor")
+	add("17 Tammuz", "י״ז בתמוז", Fast, []hebrew.Date{fastDate(y, 4, 17, false)}, TimeRuleFastMinor)
 	// Tisha B'Av: 9 Av; if 9 Av is Shabbat, observed 10 Av.
 	ta := d(y, 5, 9)
 	if isShabbatH(ta) {
 		abs, _ := hebrew.ToAbsolute(ta)
 		ta = hebrew.FromAbsolute(abs + 1)
 	}
-	add("Tisha B'Av", "תשעה באב", Fast, []hebrew.Date{ta}, "fast-major")
+	add("Tisha B'Av", "תשעה באב", Fast, []hebrew.Date{ta}, TimeRuleFastMajor)
 
 	// --- Elul ---
 	// Selichot marker: Ashkenaz starts 25 Elul (informational).
-	add("Selichot", "סליחות", Modern, in(y, 6, []int{25}), "minor")
+	add("Selichot", "סליחות", Modern, in(y, 6, []int{25}), TimeRuleMinor)
 
 	// --- Special Shabbatot (Megillah 3-4) ---
 	// Saturday navigation on absolute days.
@@ -231,30 +231,30 @@ func Days(y int, diaspora bool) []Observance {
 	}
 	// Shekalim: Shabbat of Rosh Chodesh Adar (Adar II in leap years).
 	add("Shabbat Shekalim", "שבת שקלים", SpecialShabbat,
-		[]hebrew.Date{satOnOrBefore(d(y, adarM, 1))}, "minor")
+		[]hebrew.Date{satOnOrBefore(d(y, adarM, 1))}, TimeRuleMinor)
 	// Zachor: Shabbat before Purim (14 Adar[II]).
 	add("Shabbat Zachor", "שבת זכור", SpecialShabbat,
-		[]hebrew.Date{satBefore(d(y, adarM, 14))}, "minor")
+		[]hebrew.Date{satBefore(d(y, adarM, 14))}, TimeRuleMinor)
 	// HaChodesh: Shabbat of Rosh Chodesh Nisan.
 	hachodesh := satOnOrBefore(d(y, 1, 1))
-	add("Shabbat HaChodesh", "שבת החדש", SpecialShabbat, []hebrew.Date{hachodesh}, "minor")
+	add("Shabbat HaChodesh", "שבת החדש", SpecialShabbat, []hebrew.Date{hachodesh}, TimeRuleMinor)
 	// Parah: Shabbat before Shabbat HaChodesh.
 	if abs, ok := hebrew.ToAbsolute(hachodesh); ok {
 		add("Shabbat Parah", "שבת פרה", SpecialShabbat,
-			[]hebrew.Date{hebrew.FromAbsolute(abs - 7)}, "minor")
+			[]hebrew.Date{hebrew.FromAbsolute(abs - 7)}, TimeRuleMinor)
 	}
 	// HaGadol: Shabbat before Pesach (14 Nisan).
 	add("Shabbat HaGadol", "שבת הגדול", SpecialShabbat,
-		[]hebrew.Date{satBefore(d(y, 1, 14))}, "minor")
+		[]hebrew.Date{satBefore(d(y, 1, 14))}, TimeRuleMinor)
 	// Shuva: first Shabbat after Rosh Hashanah (after 2 Tishri).
 	add("Shabbat Shuva", "שבת שובה", SpecialShabbat,
-		[]hebrew.Date{satAfter(d(y, 7, 2))}, "minor")
+		[]hebrew.Date{satAfter(d(y, 7, 2))}, TimeRuleMinor)
 	// Chazon: Shabbat before Tisha B'Av (on/before 8 Av).
 	add("Shabbat Chazon", "שבת חזון", SpecialShabbat,
-		[]hebrew.Date{satOnOrBefore(d(y, 5, 8))}, "minor")
+		[]hebrew.Date{satOnOrBefore(d(y, 5, 8))}, TimeRuleMinor)
 	// Nachamu: Shabbat after Tisha B'Av (after 9 Av).
 	add("Shabbat Nachamu", "שבת נחמו", SpecialShabbat,
-		[]hebrew.Date{satAfter(d(y, 5, 9))}, "minor")
+		[]hebrew.Date{satAfter(d(y, 5, 9))}, TimeRuleMinor)
 
 	// --- Rosh Chodesh of next year (informational, belongs to next cycle
 	// but commonly listed): skip - CLI shows per-month.

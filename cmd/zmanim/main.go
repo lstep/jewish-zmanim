@@ -453,17 +453,16 @@ func cmdHolidays(args []string) error {
 			evs := holiday.Times(o, p, op)
 			if len(evs) > 0 {
 				// Group timed events by Hebrew date.
-				byDate := map[string][]string{}
-				var order []string
+				byDate := map[hebrew.Date][]string{}
+				var order []hebrew.Date
 				for _, ev := range evs {
-					k := ev.Date.String()
-					if _, seen := byDate[k]; !seen {
-						order = append(order, k)
+					if _, seen := byDate[ev.Date]; !seen {
+						order = append(order, ev.Date)
 					}
-					byDate[k] = append(byDate[k], ev.Name+"="+ev.At.Format("15:04"))
+					byDate[ev.Date] = append(byDate[ev.Date], ev.Name+"="+ev.At.Format("15:04"))
 				}
 				for _, k := range order {
-					rows = append(rows, row{Date: k, Name: o.Name, Hebrew: o.Hebrew,
+					rows = append(rows, row{Date: k.String(), Name: o.Name, Hebrew: o.Hebrew,
 						Kind: kindName[o.Kind], Times: byDate[k]})
 				}
 				continue
