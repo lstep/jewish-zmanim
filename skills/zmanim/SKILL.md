@@ -55,7 +55,7 @@ zmanim date 2024-04-23 --lat 40.7128 --lon -74.006 --tz America/New_York
 zmanim molad 5784                     # molad of Tishrei + Rosh Chodesh candidates
 zmanim zmanim 2024-04-23 --lat 40.7128 --lon -74.006 --tz America/New_York
 zmanim zmanim 2024-04-23 --opinion mga-72        # GRA | mga-72 | mga | ahavat-shalom | ateret-torah
-zmanim holidays 5784 --israel         # festivals/fasts; add --times for candle/havdalah
+zmanim holidays 5784               # festivals/fasts (Israel); --diaspora for 2-day Yom Tov; --times adds candle/havdalah
 zmanim parsha 2024-04-23 --israel     # weekly portion; --year 5784 prints schedule; --hebrew
 zmanim daf 2024-04-23                 # Daf Yomi (cycle, tractate, daf)
 zmanim learning 2024-04-23           # all 21 daily cycles; --cycle <id> to filter one
