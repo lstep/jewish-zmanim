@@ -279,10 +279,19 @@ type TimedEvent struct {
 	Date hebrew.Date // Hebrew date the event belongs to
 }
 
-// Times computes halachic times for an observance at a place.
-// dateFn maps a Hebrew date to a *zmanim.Day for that civil date.
-func Times(o Observance, place solar.Place, opinion zmanim.Opinion,
-	dayFn func(h hebrew.Date) *zmanim.Day) []TimedEvent {
+// Times computes halachic times for an observance at a place. Each
+// Hebrew date is anchored at civil noon in the place's timezone for
+// solar computation.
+func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent {
+
+	dayFn := func(h hebrew.Date) *zmanim.Day {
+		g, ok := hebrew.HebrewToGregorian(h)
+		if !ok {
+			return &zmanim.Day{}
+		}
+		ct := time.Date(g.Year, time.Month(g.Month), g.Day, 12, 0, 0, 0, place.Loc)
+		return zmanim.NewEngine(place, ct, opinion).Compute()
+	}
 
 	var ev []TimedEvent
 	add := func(name string, t time.Time, ok bool, hd hebrew.Date) {
