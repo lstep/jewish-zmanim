@@ -122,14 +122,12 @@ var (
 	mishnaYomiEpoch = absOfYMD(1947, 5, 20) // 1 Sivan 5707
 	perekYomiEpoch  = absOfYMD(2002, 2, 9)  // 27 Sh'vat 5762
 	nachYomiEpoch   = absOfYMD(2007, 11, 1) // 20 Cheshvan 5768
-	dafWeeklyEpoch  = absOfYMD(2005, 3, 6)  // 25 Adar I 5765
 )
 
 const (
 	mishnaYomiLen = 2096 // 4192 mishnayot / 2 per day
 	perekYomiLen  = 525
 	nachYomiLen   = 742
-	dafWeeklyLen  = 2711 * 7 // one week per daf slot
 )
 
 // --- Nach Yomi table (books after the Torah; 742 chapters) ---

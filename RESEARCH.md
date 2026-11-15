@@ -300,13 +300,14 @@ the implementation exposes the full catalog:
 ### 4.3 Daily-learning cycles
 
 Framework: named cycle → per-date value via epoch+period or lookup table.
-TorahCalc's `/api/dailylearning` exposes 12 cycles used as oracle:
-Daf Yomi (implemented), plus Mishnah Yomi, Nach Yomi, Yerushalmi Yomi,
-Chofetz Chaim, Daily Rambam (3 perek/day), Shemirat HaLashon, Daily
-Psalms (~monthly Tehillim), Weekly Daf (parsha→daf map), Arukh HaShulchan,
-Kitzur Shulchan Aruch, Sefer Hamitzvos, Pirkei Avot (6 Shabbatot between
-Pesach–Shavuot). Implement where tables are cleanly obtainable; document
-the rest as future work.
+TorahCalc's `/api/dailylearning` exposes 16 named readings used as oracle,
+covering every implemented cycle except five with no public oracle
+(929 Tanakh, Tanya Yomi, Dirshu Amud Yomi, Dirshu Daf HaYomi
+B'Halacha, Tanakh Yomi). Fields: dafYomi, dafWeekly, mishnaYomi,
+perekYomi, dailyPsalms, nachYomi, yerushalmiYomiVilna,
+yerushalmiYomiSchottenstein, chofetzChaim, dailyRambam, dailyRambam3,
+dailySeferHamitzvos, kitzurShulchanAruchYomi, shemiratHaLashon,
+arukhHaShulchanYomi, pirkeiAvot.
 
 Status: all implemented — 21 cycle IDs in `internal/learning` (see
 `docs/observances.md`); Tanakh Yomi and Dirshu Daf HaYomi B'Halacha added
