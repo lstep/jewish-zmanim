@@ -47,6 +47,11 @@ type Observance struct {
 	IsraelOnly   bool
 	// TimeRule selects how start/end times are computed:
 	TimeRule TimeRule
+	// EveIsYomTov marks second-day Yom Tov whose erev is itself Yom Tov
+	// (diaspora Shavuot II, Simchat Torah): candle lighting follows the
+	// prior day's tzeit rather than the regular erev shkiah offset.
+	// Rosh Hashanah is exempt (yoma arichta keeps the regular time).
+	EveIsYomTov bool
 }
 
 func d(y, m, day int) hebrew.Date { return hebrew.Date{Year: y, Month: m, Day: day} }
@@ -109,6 +114,7 @@ func Days(y int, diaspora bool) []Observance {
 	add("Shemini Atzeret", "שמיני עצרת", YomTov, in(y, 7, []int{22}), TimeRuleYomTov)
 	if diaspora {
 		add("Simchat Torah", "שמחת תורה", YomTov, in(y, 7, []int{23}), TimeRuleYomTov)
+		out[len(out)-1].EveIsYomTov = true
 	} else {
 		// Israel: Simchat Torah is combined with Shemini Atzeret on 22.
 		out[len(out)-1].Name = "Shemini Atzeret / Simchat Torah"
@@ -174,6 +180,9 @@ func Days(y int, diaspora bool) []Observance {
 			name = "Shavuot II"
 		}
 		add(name, "שבועות", YomTov, []hebrew.Date{d(y, 3, dd)}, TimeRuleYomTov)
+		if i > 0 {
+			out[len(out)-1].EveIsYomTov = true
+		}
 	}
 
 	// --- Tammuz/Av ---
@@ -262,24 +271,6 @@ func Days(y int, diaspora bool) []Observance {
 	return out
 }
 
-// RoshChodesh returns the 1st (and possibly 2nd) day of Hebrew month m of
-// year y as observance dates.
-func RoshChodeshDays(y, m int) []hebrew.Date {
-	// Rosh Chodesh: 1st of month, plus 2nd day if previous month had 29
-	// days (determined from the day before the 1st).
-	firstAbs, ok := hebrew.ToAbsolute(d(y, m, 1))
-	if !ok {
-		return nil
-	}
-	prevDate := hebrew.FromAbsolute(firstAbs - 1)
-	out := []hebrew.Date{d(y, m, 1)}
-	if prevDate.Day == 29 {
-		// previous month had 29 days -> Rosh Chodesh is 2 days
-		out = append(out, d(y, m, 2))
-	}
-	return out
-}
-
 // TimedEvent is a halachic time within an observance.
 type TimedEvent struct {
 	Name string
@@ -316,7 +307,12 @@ func Times(o Observance, place solar.Place, opinion zmanim.Opinion) []TimedEvent
 			abs, _ := hebrew.ToAbsolute(hd)
 			eve := hebrew.FromAbsolute(abs - 1)
 			eveDay := dayFn(eve)
-			if _, ss, ok := eveDay.SunTimes(); ok {
+			if o.EveIsYomTov {
+				// Erev is itself Yom Tov: candles once day 1 has ended.
+				if t, ok := eveDay.Tzeit(opinion.TzeitDeg); ok {
+					add("candle-lighting", t, true, hd)
+				}
+			} else if _, ss, ok := eveDay.SunTimes(); ok {
 				off := 18
 				if place.Lat > 31 && place.Lat < 32.5 && place.Lon > 34 && place.Lon < 36 {
 					off = 40 // Jerusalem custom
