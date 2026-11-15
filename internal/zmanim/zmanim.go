@@ -124,38 +124,18 @@ func (e *Engine) Compute() *Day {
 			continue
 		}
 		seen[dep] = true
-		zen := 90 + dep
-		if m, ok := morningTime(e.Place, d.Date, zen); ok {
-			d.morning[dep] = m
+		sr, ss, err := solar.RiseSet(e.Place, d.Date, 90+dep)
+		if err != nil {
+			continue
 		}
-		if ev, ok := eveningTime(e.Place, d.Date, zen); ok {
-			d.evening[dep] = ev
+		// Morning = earlier crossing, evening = later.
+		if sr.Before(ss) {
+			d.morning[dep], d.evening[dep] = sr, ss
+		} else {
+			d.morning[dep], d.evening[dep] = ss, sr
 		}
 	}
 	return d
-}
-
-func morningTime(p solar.Place, date time.Time, zenith float64) (time.Time, bool) {
-	sr, ss, err := solar.RiseSet(p, date, zenith)
-	if err != nil {
-		return time.Time{}, false
-	}
-	// morning event is the earlier of the pair
-	if sr.Before(ss) {
-		return sr, true
-	}
-	return ss, true
-}
-
-func eveningTime(p solar.Place, date time.Time, zenith float64) (time.Time, bool) {
-	sr, ss, err := solar.RiseSet(p, date, zenith)
-	if err != nil {
-		return time.Time{}, false
-	}
-	if ss.After(sr) {
-		return ss, true
-	}
-	return sr, true
 }
 
 // --- event accessors ---
