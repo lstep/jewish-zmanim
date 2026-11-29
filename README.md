@@ -135,7 +135,7 @@ Use `zmanim cities <query>` to search the database.
 - `docs/cli.md`, `docs/oracles.md` — CLI reference and validation sources
 - `RESEARCH.md` — the underlying research spec
 - `skills/zmanim/SKILL.md` — agent-facing usage guide
-- `skills/zmanim/INSTALL.md` — per-agent install paths (Claude, ChatGPT, Codex, Devin, Pi, OpenCode, Hermes)
+- [`skills/zmanim/INSTALL.md`](skills/zmanim/INSTALL.md) — per-agent install paths (Claude, ChatGPT, Codex, Devin, Pi, OpenCode, Hermes)
 
 ## Validation
 
