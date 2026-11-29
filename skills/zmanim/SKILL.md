@@ -2,8 +2,8 @@
 name: zmanim
 description: Calculate Jewish calendar dates, halachic times (zmanim), and observances — Hebrew/Gregorian date conversion, molad, holidays and fasts (Israel vs Diaspora), Parashat HaShavua, Daf Yomi, Omer, Birkat HaChama, yahrzeit, and 21 daily-learning cycles (Mishna/Perek/Nach Yomi, Rambam, Tanya, Tanakh Yomi, and more). Use whenever the user asks about Jewish dates, prayer times, candle lighting, Shabbat/Yom Tov times, the weekly Torah portion, Daf Yomi, or any daily Torah-study schedule.
 metadata:
-  version: "0.1.0"
-  min-zmanim-version: "0.1.0"
+  version: "0.1.1"
+  min-zmanim-version: "0.1.1"
   requires:
     bins:
       - zmanim
