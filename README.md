@@ -5,7 +5,8 @@
 [![CI](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml/badge.svg)](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/lstep/jewish-zmanim)](https://github.com/lstep/jewish-zmanim/releases/latest) [![Go](https://img.shields.io/github/go-mod/go-version/lstep/jewish-zmanim)](go.mod) [![License](https://img.shields.io/github/license/lstep/jewish-zmanim)](LICENSE) [![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](go.mod)
 
 A dependency-free Go implementation of the Hebrew calendar and Jewish
-time-keeping (zmanim). Stdlib only — no external runtime libraries.
+time-keeping (zmanim). Stdlib only — no external runtime libraries, and no
+network calls at runtime. Everything is calculated locally.
 
 Calculates Hebrew/Gregorian/JDN/Julian date conversion, molad and Rosh
 Chodesh (all four dechiyot), sunrise/sunset and ~80 zmanim methods across
@@ -16,6 +17,20 @@ yahrzeit, Birkat HaChama, and **21 daily-learning cycles**.
 
 Ships as a universal Agent Skill (`skills/zmanim/`) plus a static CLI
 binary for macOS, Linux, and Windows (amd64/arm64).
+
+## Why this skill
+
+Compared with other Jewish-calendar skills and zmanim apps, two things
+matter most:
+
+- **Dependency-free.** The engine uses only the Go standard library. There
+  are no npm packages, Python modules, or runtime libraries to install; the
+  CLI is a single static binary with the IANA timezone database embedded.
+- **No connection to Hebcal or any other web interface, API, or service.**
+  The skill never contacts an external website, API, or oracle: not for
+  dates, not for zmanim, not for holidays, and not for learning schedules.
+  All results come from the algorithms and embedded tables in this
+  repository, so it works fully offline and gives identical answers anywhere.
 
 ## Features
 
@@ -146,6 +161,11 @@ Use `zmanim cities <query>` to search the database.
 Golden fixtures in `testdata/` are recorded from public APIs (Hebcal,
 TorahCalc, Shas.org, sunrise-sunset.org, Am Hazak, OU, zmanapi) and
 compared offline; live tests re-fetch them weekly in CI.
+
+This is the project's only network use, and it is limited to validation:
+golden fixtures are committed to the repo, while live re-fetches are
+explicitly opt-in (`-tags=live`) and run in CI. The CLI and agent skill do
+not call any web service or API at runtime.
 
 ```sh
 go test ./...               # offline unit + golden-oracle tests

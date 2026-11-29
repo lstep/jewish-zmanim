@@ -38,3 +38,6 @@ DASHBOARD.md
 AGENTS.md
 context/
 bin/
+
+# Pix Agent
+.pi/
