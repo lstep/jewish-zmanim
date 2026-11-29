@@ -5,6 +5,7 @@ set -eu
 
 REPO="lstep/jewish-zmanim"
 BINARY="zmanim"
+PROJECT=${REPO##*/}
 
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 arch=$(uname -m)
@@ -23,12 +24,13 @@ esac
 
 # Git Bash maps windows assets to .zip
 if [ "$os" = "windows" ]; then ext="zip"; else ext="tar.gz"; fi
-asset="${BINARY}_${os}_${arch}.${ext}"
 
 latest=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
   | grep -o '"tag_name": *"[^"]*"' | head -1 | cut -d'"' -f4)
 [ -n "$latest" ] || { echo "could not resolve latest release" >&2; exit 1; }
 echo "installing zmanim ${latest} (${os}/${arch})"
+version=${latest#v}
+asset="${PROJECT}_${version}_${os}_${arch}.${ext}"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

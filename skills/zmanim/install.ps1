@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 
 $Repo    = 'lstep/jewish-zmanim'
 $Binary  = 'zmanim'
+$Project = ($Repo -split '/')[-1]
 
 $arch = switch ($env:PROCESSOR_ARCHITECTURE) {
   'AMD64' { 'amd64' }
@@ -14,7 +15,8 @@ $arch = switch ($env:PROCESSOR_ARCHITECTURE) {
 $tag = (Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest").tag_name
 Write-Host "installing zmanim $tag (windows/$arch)"
 
-$asset  = "${Binary}_windows_${arch}.zip"
+$version = $tag -replace '^v',''
+$asset  = "${Project}_${version}_windows_${arch}.zip"
 $base   = "https://github.com/$Repo/releases/download/$tag"
 $tmp    = Join-Path $env:TEMP ("zmanim-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmp | Out-Null
