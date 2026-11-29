@@ -36,6 +36,9 @@ Manual install: download the release archive matching your OS/arch from
 https://github.com/lstep/jewish-zmanim/releases/latest, extract `zmanim`,
 put it on PATH (e.g. `/usr/local/bin` or `~/bin`).
 
+Installing the skill itself (Claude Code, ChatGPT, Codex, Devin, Pi, OpenCode,
+Hermes) — where each agent scans for `SKILL.md` — is in `INSTALL.md`.
+
 Timezone database is embedded in the binary (`time/tzdata`), so named zones
 like `America/New_York` work everywhere including Windows.
 

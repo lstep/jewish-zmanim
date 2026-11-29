@@ -88,6 +88,10 @@ irm https://raw.githubusercontent.com/lstep/jewish-zmanim/main/skills/zmanim/ins
 npx skills add lstep/jewish-zmanim@zmanim        # add -g for global
 ```
 
+Per-agent setup (Claude Code, ChatGPT, Codex, Devin, Pi, OpenCode, Hermes),
+including where each agent scans for `SKILL.md`:
+[`skills/zmanim/INSTALL.md`](skills/zmanim/INSTALL.md).
+
 The IANA timezone database is embedded (`time/tzdata`), so
 `--tz America/New_York` works everywhere including Windows.
 
@@ -131,6 +135,7 @@ Use `zmanim cities <query>` to search the database.
 - `docs/cli.md`, `docs/oracles.md` — CLI reference and validation sources
 - `RESEARCH.md` — the underlying research spec
 - `skills/zmanim/SKILL.md` — agent-facing usage guide
+- `skills/zmanim/INSTALL.md` — per-agent install paths (Claude, ChatGPT, Codex, Devin, Pi, OpenCode, Hermes)
 
 ## Validation
 
