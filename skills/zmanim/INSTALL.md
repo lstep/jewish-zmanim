@@ -36,6 +36,16 @@ npx skills add lstep/jewish-zmanim@zmanim -g               # every detected agen
 `-a` (or `--agent`) accepts: `claude-code`, `codex`, `opencode`, `pi`,
 `hermes-agent`, `devin`, and [many more](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
 
+The skill is also listed in the directory:
+
+- Browse: <https://skills.sh/lstep/jewish-zmanim/zmanim>
+- Search from the CLI: `npx skills find zmanim`
+- Pre-flight before publishing changes: `npx skills add lstep/jewish-zmanim --list`
+  (clones and lists discovered skills without installing)
+
+Directory ranking comes from anonymous install telemetry, which the CLI
+sends by default; `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` turns it off.
+
 ## Where each agent looks
 
 | Agent | User / global | Project |
