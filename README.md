@@ -1,6 +1,6 @@
 # jewish-zmanim
 
-![jewish-zmanim — Hebrew calendar and halachic times over a sunrise view of Jerusalem](assets/cover.png)
+![jewish-zmanim — Hebrew calendar and halachic times over a sunrise view of Jerusalem](assets/cover.jpg)
 
 A dependency-free Go implementation of the Hebrew calendar and Jewish
 time-keeping (zmanim). Stdlib only — no external runtime libraries.
