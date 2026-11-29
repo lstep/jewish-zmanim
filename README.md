@@ -2,11 +2,7 @@
 
 # jewish-zmanim
 
-[![CI](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml/badge.svg)](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/lstep/jewish-zmanim)](https://github.com/lstep/jewish-zmanim/releases/latest)
-[![Go](https://img.shields.io/github/go-mod/go-version/lstep/jewish-zmanim)](go.mod)
-[![License](https://img.shields.io/github/license/lstep/jewish-zmanim)](LICENSE)
-[![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](go.mod)
+[![CI](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml/badge.svg)](https://github.com/lstep/jewish-zmanim/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/lstep/jewish-zmanim)](https://github.com/lstep/jewish-zmanim/releases/latest) [![Go](https://img.shields.io/github/go-mod/go-version/lstep/jewish-zmanim)](go.mod) [![License](https://img.shields.io/github/license/lstep/jewish-zmanim)](LICENSE) [![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](go.mod)
 
 A dependency-free Go implementation of the Hebrew calendar and Jewish
 time-keeping (zmanim). Stdlib only — no external runtime libraries.
